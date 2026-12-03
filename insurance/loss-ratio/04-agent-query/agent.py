@@ -25,9 +25,9 @@ from rdflib import Graph
 
 # ── paths + logging ───────────────────────────────────────────────────────────
 
-ROOT = Path(__file__).resolve().parents[2]
-TTL  = ROOT / "insurance" / "03-context-graph" / "insurance-context.ttl"
-SCHEMA = ROOT / "insurance" / "02-ontology" / "insurance.ttl"
+ROOT = Path(__file__).resolve().parents[3]
+TTL  = ROOT / "insurance" / "loss-ratio" / "03-context-graph" / "insurance-context.ttl"
+SCHEMA = ROOT / "insurance" / "loss-ratio" / "02-ontology" / "insurance.ttl"
 
 sys.path.insert(0, str(ROOT / "_shared"))
 import logging_config  # noqa: E402

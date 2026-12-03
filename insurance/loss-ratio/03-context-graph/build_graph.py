@@ -25,12 +25,12 @@ from rdflib.namespace import RDF, XSD
 
 # ── paths + logging ───────────────────────────────────────────────────────────
 
-ROOT    = Path(__file__).resolve().parents[2]
-TTL_IN  = ROOT / "insurance" / "02-ontology" / "insurance.ttl"
-TTL_OUT = ROOT / "insurance" / "03-context-graph" / "insurance-context.ttl"
+ROOT    = Path(__file__).resolve().parents[3]
+TTL_IN  = ROOT / "insurance" / "loss-ratio" / "02-ontology" / "insurance.ttl"
+TTL_OUT = ROOT / "insurance" / "loss-ratio" / "03-context-graph" / "insurance-context.ttl"
 
 sys.path.insert(0, str(ROOT / "_shared"))
-sys.path.insert(0, str(ROOT / "insurance" / "01-domain-model"))
+sys.path.insert(0, str(ROOT / "insurance" / "loss-ratio" / "01-domain-model"))
 
 import logging_config  # noqa: E402
 from model import LossRatioVariant, LineOfBusiness, seed_data  # noqa: E402

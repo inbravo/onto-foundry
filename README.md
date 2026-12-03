@@ -2,6 +2,10 @@
 
 Domain model → ontology → context graph → agent query, by industry vertical.
 
+## Docs
+
+- [Ontology Basics — OWL 2, SKOS, SHACL](docs/ontology-basics.md) — concepts, Turtle syntax, and examples from the insurance vertical
+
 ## Stack
 
 - [`rdflib`](https://rdflib.readthedocs.io/) — OWL/Turtle authoring and SPARQL
@@ -11,11 +15,14 @@ Domain model → ontology → context graph → agent query, by industry vertica
 
 ## Verticals
 
-| Folder | Domain | Status |
-|--------|--------|--------|
-| `insurance/` | Loss ratio, FNOL, reserving | ✅ Wave 1 |
-| `banking/` | Credit risk, FIBO | 🔜 |
-| `healthcare/` | HL7, claims, episodes | 🔜 |
+Each domain folder is a container. Sub-examples sit one level deeper.
+
+| Domain | Example | Status |
+|--------|---------|--------|
+| `insurance/` | `loss-ratio/` — Loss ratio, FNOL, reserving | ✅ Wave 1 |
+| `insurance/` | [`cat-exposure/`](insurance/cat-exposure/README.md) — Cat exposure, PML, XL reinsurance | ✅ Wave 1 |
+| `banking/` | — | 🔜 |
+| `healthcare/` | — | 🔜 |
 
 ## Pattern (each vertical)
 
@@ -87,25 +94,25 @@ pip install -r requirements.txt
 ```
 
 ```bash
-python insurance/03-context-graph/build_graph.py
-python insurance/04-agent-query/agent.py
+python insurance/loss-ratio/03-context-graph/build_graph.py
+python insurance/loss-ratio/04-agent-query/agent.py
 ```
 
 Without activating:
 
 ```bash
-.venv/bin/python insurance/03-context-graph/build_graph.py
-.venv/bin/python insurance/04-agent-query/agent.py
+.venv/bin/python insurance/loss-ratio/03-context-graph/build_graph.py
+.venv/bin/python insurance/loss-ratio/04-agent-query/agent.py
 ```
 
 ### Custom question
 
 ```bash
-.venv/bin/python insurance/04-agent-query/agent.py "What is the net loss ratio for Property?"
+.venv/bin/python insurance/loss-ratio/04-agent-query/agent.py "What is the net loss ratio for Property?"
 ```
 
 ### Models
 
-Edit `MODEL` at the top of `insurance/04-agent-query/agent.py`.
+Edit `MODEL` at the top of `insurance/loss-ratio/04-agent-query/agent.py`.
 Models known to support tool calls: `qwen2.5`, `llama3.1`, `mistral-nemo`.
 If the model isn't installed the agent lists what's available and exits.

@@ -1,0 +1,379 @@
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix cat:  <http://ontology-foundry.io/cat-exposure#> .
+
+# ── Ontology declaration ──────────────────────────────────────────────────────
+
+cat: a owl:Ontology ;
+    rdfs:label "Catastrophe Exposure Ontology" ;
+    rdfs:comment "OWL 2 + SKOS + SHACL ontology for cat exposure TIV aggregation and PML reporting. Wave 1 uses territory labels; Wave 2 upgrade path: H3 geospatial index via Apache Sedona." .
+
+# ── Classes ───────────────────────────────────────────────────────────────────
+
+cat:RiskObject a owl:Class ;
+    rdfs:label "Risk Object" ;
+    skos:definition "An insured physical asset — a building or structure — characterised by its location, construction type, occupancy, and replacement value. The single largest driver of cat model accuracy is RiskObject geocoding precision." .
+
+cat:PerilZone a owl:Class ;
+    rdfs:label "Peril Zone" ;
+    skos:definition "A named territory × peril combination that acts as the aggregation unit for TIV accumulation and cat model KPI lookup. Wave 1: territory is a string label (FL, CA, TX). Wave 2 upgrade: H3 hexagonal index via Apache Sedona." .
+
+cat:CatModelKPI a owl:Class ;
+    rdfs:label "Cat Model KPI" ;
+    skos:definition "A pre-seeded Probable Maximum Loss estimate from an external cat model (RMS Miu or AIR Touchstone) for a given PerilZone at a specified return period. PML values are bound as read-only triples — never recomputed inside the ontology. Gross PML is before reinsurance; net PML is after cat XL treaty recoveries." .
+
+cat:CatXLTreaty a owl:Class ;
+    rdfs:label "Cat Excess-of-Loss Treaty" ;
+    skos:definition "A reinsurance treaty that indemnifies the insurer for aggregate cat losses exceeding the retention up to the treaty limit. The cession rate is the fraction of the layer ceded to the reinsurer." .
+
+# SKOS concept classes for controlled vocabularies
+
+cat:Peril a owl:Class ;
+    rdfs:label "Peril" ;
+    skos:definition "The natural hazard driving the catastrophe exposure (hurricane, earthquake, flood, wildfire, windstorm)." .
+
+cat:ConstructionClass a owl:Class ;
+    rdfs:label "Construction Class" ;
+    skos:definition "The structural material classification of a RiskObject, used by cat models to determine vulnerability curves." .
+
+cat:OccupancyType a owl:Class ;
+    rdfs:label "Occupancy Type" ;
+    skos:definition "The primary use category of a RiskObject — determines replacement cost benchmarks and demand-surge factors." .
+
+cat:GeocodeStatus a owl:Class ;
+    rdfs:label "Geocode Status" ;
+    skos:definition "The precision level of a RiskObject's latitude/longitude coordinate. Only Confirmed, Rooftop, and Parcel statuses are accepted by the SHACL geocode guardrail; Unconfirmed triggers a constraint violation and blocks the cat model run." .
+
+cat:ReturnPeriod a owl:Class ;
+    rdfs:label "Return Period" ;
+    skos:definition "The recurrence interval for a PML estimate, expressed as a 1-in-N year event (100yr, 250yr, 500yr). The 1-in-250yr is the standard solvency II and Lloyd's internal capital benchmark." .
+
+# ── Object properties ─────────────────────────────────────────────────────────
+
+cat:inPerilZone a owl:ObjectProperty ;
+    rdfs:domain cat:RiskObject ;
+    rdfs:range  cat:PerilZone ;
+    rdfs:label "inPerilZone" ;
+    skos:definition "Assigns a RiskObject to its primary PerilZone for TIV accumulation purposes." .
+
+cat:kpiForZone a owl:ObjectProperty ;
+    rdfs:domain cat:CatModelKPI ;
+    rdfs:range  cat:PerilZone ;
+    rdfs:label "kpiForZone" ;
+    skos:definition "Links a CatModelKPI to the PerilZone whose exposure it characterises." .
+
+# ── Datatype properties: RiskObject ───────────────────────────────────────────
+
+cat:riskId a owl:DatatypeProperty ;
+    rdfs:domain cat:RiskObject ;
+    rdfs:range  xsd:string ;
+    rdfs:label "riskId" .
+
+cat:lat a owl:DatatypeProperty ;
+    rdfs:domain cat:RiskObject ;
+    rdfs:range  xsd:decimal ;
+    rdfs:label "lat" ;
+    skos:definition "WGS-84 latitude of the RiskObject in decimal degrees." .
+
+cat:lon a owl:DatatypeProperty ;
+    rdfs:domain cat:RiskObject ;
+    rdfs:range  xsd:decimal ;
+    rdfs:label "lon" ;
+    skos:definition "WGS-84 longitude of the RiskObject in decimal degrees." .
+
+cat:constructionClass a owl:ObjectProperty ;
+    rdfs:domain cat:RiskObject ;
+    rdfs:range  cat:ConstructionClass ;
+    rdfs:label "constructionClass" .
+
+cat:occupancyType a owl:ObjectProperty ;
+    rdfs:domain cat:RiskObject ;
+    rdfs:range  cat:OccupancyType ;
+    rdfs:label "occupancyType" .
+
+cat:replacementValue a owl:DatatypeProperty ;
+    rdfs:domain cat:RiskObject ;
+    rdfs:range  xsd:decimal ;
+    rdfs:label "replacementValue" ;
+    skos:definition "Market replacement cost of the RiskObject in USD thousands." .
+
+cat:tiv a owl:DatatypeProperty ;
+    rdfs:domain cat:RiskObject ;
+    rdfs:range  xsd:decimal ;
+    rdfs:label "tiv" ;
+    skos:definition "Total Insured Value — the amount covered by the policy, in USD thousands. May be less than replacementValue when co-insurance applies." .
+
+cat:geocodeStatus a owl:ObjectProperty ;
+    rdfs:domain cat:RiskObject ;
+    rdfs:range  cat:GeocodeStatus ;
+    rdfs:label "geocodeStatus" ;
+    skos:definition "Precision level of the RiskObject's latitude/longitude. Unconfirmed objects are excluded from cat model aggregation by the SHACL guardrail." .
+
+# ── Datatype properties: PerilZone ────────────────────────────────────────────
+
+cat:zoneId a owl:DatatypeProperty ;
+    rdfs:domain cat:PerilZone ;
+    rdfs:range  xsd:string ;
+    rdfs:label "zoneId" .
+
+cat:zoneTerritory a owl:DatatypeProperty ;
+    rdfs:domain cat:PerilZone ;
+    rdfs:range  xsd:string ;
+    rdfs:label "zoneTerritory" ;
+    skos:definition "Two-letter US state abbreviation for the zone. Wave 2 upgrade: replace with H3 resolution-5 index." .
+
+cat:zonePeril a owl:ObjectProperty ;
+    rdfs:domain cat:PerilZone ;
+    rdfs:range  cat:Peril ;
+    rdfs:label "zonePeril" .
+
+# ── Datatype properties: CatModelKPI ─────────────────────────────────────────
+
+cat:kpiId a owl:DatatypeProperty ;
+    rdfs:domain cat:CatModelKPI ;
+    rdfs:range  xsd:string ;
+    rdfs:label "kpiId" .
+
+cat:returnPeriod a owl:ObjectProperty ;
+    rdfs:domain cat:CatModelKPI ;
+    rdfs:range  cat:ReturnPeriod ;
+    rdfs:label "returnPeriod" .
+
+cat:pmlGross a owl:DatatypeProperty ;
+    rdfs:domain cat:CatModelKPI ;
+    rdfs:range  xsd:decimal ;
+    rdfs:label "pmlGross" ;
+    skos:definition "Probable Maximum Loss before reinsurance, in USD thousands." .
+
+cat:pmlNet a owl:DatatypeProperty ;
+    rdfs:domain cat:CatModelKPI ;
+    rdfs:range  xsd:decimal ;
+    rdfs:label "pmlNet" ;
+    skos:definition "Probable Maximum Loss after cat XL treaty recoveries, in USD thousands." .
+
+# ── Datatype properties: CatXLTreaty ─────────────────────────────────────────
+
+cat:treatyId a owl:DatatypeProperty ;
+    rdfs:domain cat:CatXLTreaty ;
+    rdfs:range  xsd:string ;
+    rdfs:label "treatyId" .
+
+cat:treatyTerritory a owl:DatatypeProperty ;
+    rdfs:domain cat:CatXLTreaty ;
+    rdfs:range  xsd:string ;
+    rdfs:label "treatyTerritory" .
+
+cat:treatyPeril a owl:ObjectProperty ;
+    rdfs:domain cat:CatXLTreaty ;
+    rdfs:range  cat:Peril ;
+    rdfs:label "treatyPeril" .
+
+cat:retention a owl:DatatypeProperty ;
+    rdfs:domain cat:CatXLTreaty ;
+    rdfs:range  xsd:decimal ;
+    rdfs:label "retention" ;
+    skos:definition "Loss amount the insurer retains before the treaty responds, in USD thousands." .
+
+cat:treatyLimit a owl:DatatypeProperty ;
+    rdfs:domain cat:CatXLTreaty ;
+    rdfs:range  xsd:decimal ;
+    rdfs:label "treatyLimit" ;
+    skos:definition "Maximum treaty recovery within the layer, in USD thousands." .
+
+cat:cessionRate a owl:DatatypeProperty ;
+    rdfs:domain cat:CatXLTreaty ;
+    rdfs:range  xsd:decimal ;
+    rdfs:label "cessionRate" ;
+    skos:definition "Fraction of the layer ceded to the reinsurer (0.0 – 1.0)." .
+
+# ── SKOS controlled vocabularies ─────────────────────────────────────────────
+
+# Peril
+cat:Peril_Hurricane a cat:Peril ;
+    skos:prefLabel "Hurricane" ;
+    skos:definition "Atlantic tropical cyclone (wind + storm surge). Primary peril for the US Gulf Coast and Southeast." .
+
+cat:Peril_Earthquake a cat:Peril ;
+    skos:prefLabel "Earthquake" ;
+    skos:definition "Ground shaking from tectonic fault slip. Primary peril for California, Pacific Northwest, and New Madrid zone." .
+
+cat:Peril_Flood a cat:Peril ;
+    skos:prefLabel "Flood" ;
+    skos:definition "Inland or coastal flooding. Modelled separately from storm surge in most cat models." .
+
+cat:Peril_Wildfire a cat:Peril ;
+    skos:prefLabel "Wildfire" ;
+    skos:definition "Wildfire and ember cast. Growing peril in Western US, particularly California." .
+
+cat:Peril_Windstorm a cat:Peril ;
+    skos:prefLabel "Windstorm" ;
+    skos:definition "Severe convective storm wind, hail, and tornado. Dominant peril in the US Central Plains and Gulf Coast." .
+
+# Construction class
+cat:CC_MasonryNonDuctile a cat:ConstructionClass ;
+    skos:prefLabel "Masonry Non-Ductile" ;
+    skos:definition "Unreinforced or lightly reinforced masonry — high seismic vulnerability. Common in pre-1980 US construction." .
+
+cat:CC_WoodFrame a cat:ConstructionClass ;
+    skos:prefLabel "Wood Frame" ;
+    skos:definition "Light wood framing — dominant in US residential. High wind vulnerability; moderate seismic ductility." .
+
+cat:CC_SteelMomentFrame a cat:ConstructionClass ;
+    skos:prefLabel "Steel Moment Frame" ;
+    skos:definition "Steel frame with moment-resisting connections — excellent seismic ductility; good wind resistance." .
+
+cat:CC_RCShearWall a cat:ConstructionClass ;
+    skos:prefLabel "RC Shear Wall" ;
+    skos:definition "Reinforced concrete shear wall construction — high seismic and wind resistance; heavy replacement cost." .
+
+# Occupancy type
+cat:OT_Residential a cat:OccupancyType ;
+    skos:prefLabel "Residential" ;
+    skos:definition "Single-family or low-rise residential dwelling. Replacement cost benchmarked by NFIP/ISO." .
+
+cat:OT_Commercial a cat:OccupancyType ;
+    skos:prefLabel "Commercial" ;
+    skos:definition "Commercial office or retail. Higher demand-surge factor than residential post-event." .
+
+cat:OT_Industrial a cat:OccupancyType ;
+    skos:prefLabel "Industrial" ;
+    skos:definition "Manufacturing, warehouse, or logistics facility. Business interruption exposure often exceeds physical damage." .
+
+cat:OT_Hospitality a cat:OccupancyType ;
+    skos:prefLabel "Hospitality" ;
+    skos:definition "Hotel, resort, or entertainment venue. High coastal concentration elevates hurricane exposure." .
+
+# Geocode status
+cat:GS_Confirmed a cat:GeocodeStatus ;
+    skos:prefLabel "Confirmed" ;
+    skos:definition "Address-level match against authoritative geocoder. Highest accuracy; qualifies for cat model run." .
+
+cat:GS_Rooftop a cat:GeocodeStatus ;
+    skos:prefLabel "Rooftop" ;
+    skos:definition "Rooftop-level geocode. High accuracy; qualifies for cat model run." .
+
+cat:GS_Parcel a cat:GeocodeStatus ;
+    skos:prefLabel "Parcel" ;
+    skos:definition "Parcel centroid geocode. Acceptable accuracy; qualifies for cat model run." .
+
+cat:GS_Unconfirmed a cat:GeocodeStatus ;
+    skos:prefLabel "Unconfirmed" ;
+    skos:definition "Unresolved geocode — ZIP centroid or manual entry without verification. SHACL constraint violation; excluded from cat model aggregation." .
+
+# Return period
+cat:RP_100yr a cat:ReturnPeriod ;
+    skos:prefLabel "1-in-100 year" ;
+    skos:definition "Exceedance probability of 1% per annum. Standard minimum capital benchmark." .
+
+cat:RP_250yr a cat:ReturnPeriod ;
+    skos:prefLabel "1-in-250 year" ;
+    skos:definition "Exceedance probability of 0.4% per annum. Lloyd's standard and typical Solvency II SCR benchmark." .
+
+cat:RP_500yr a cat:ReturnPeriod ;
+    skos:prefLabel "1-in-500 year" ;
+    skos:definition "Exceedance probability of 0.2% per annum. Used for stress scenarios and economic capital modelling." .
+
+# ── SHACL Shapes ──────────────────────────────────────────────────────────────
+
+# RiskObject shape — geocode guardrail is the key constraint
+cat:RiskObjectShape a sh:NodeShape ;
+    sh:targetClass cat:RiskObject ;
+    sh:property [
+        sh:path     cat:riskId ;
+        sh:minCount 1 ;
+        sh:datatype xsd:string
+    ] ;
+    sh:property [
+        sh:path     cat:lat ;
+        sh:minCount 1 ;
+        sh:datatype xsd:decimal
+    ] ;
+    sh:property [
+        sh:path     cat:lon ;
+        sh:minCount 1 ;
+        sh:datatype xsd:decimal
+    ] ;
+    sh:property [
+        sh:path          cat:replacementValue ;
+        sh:minCount      1 ;
+        sh:datatype      xsd:decimal ;
+        sh:minInclusive  0
+    ] ;
+    sh:property [
+        sh:path     cat:tiv ;
+        sh:minCount 1 ;
+        sh:datatype xsd:decimal ;
+        sh:minInclusive 0
+    ] ;
+    sh:property [
+        sh:path     cat:inPerilZone ;
+        sh:minCount 1 ;
+        sh:class    cat:PerilZone
+    ] ;
+    sh:property [
+        sh:path    cat:geocodeStatus ;
+        sh:minCount 1 ;
+        sh:in      ( cat:GS_Confirmed cat:GS_Rooftop cat:GS_Parcel ) ;
+        sh:message "RiskObject geocode must be Confirmed, Rooftop, or Parcel before cat model run. Unconfirmed geocodes introduce systematic location error that is the single largest driver of cat model inaccuracy."
+    ] .
+
+cat:CatModelKPIShape a sh:NodeShape ;
+    sh:targetClass cat:CatModelKPI ;
+    sh:property [
+        sh:path     cat:kpiId ;
+        sh:minCount 1 ;
+        sh:datatype xsd:string
+    ] ;
+    sh:property [
+        sh:path     cat:kpiForZone ;
+        sh:minCount 1 ;
+        sh:class    cat:PerilZone
+    ] ;
+    sh:property [
+        sh:path     cat:returnPeriod ;
+        sh:minCount 1 ;
+        sh:class    cat:ReturnPeriod
+    ] ;
+    sh:property [
+        sh:path          cat:pmlGross ;
+        sh:minCount      1 ;
+        sh:datatype      xsd:decimal ;
+        sh:minInclusive  0
+    ] ;
+    sh:property [
+        sh:path          cat:pmlNet ;
+        sh:minCount      1 ;
+        sh:datatype      xsd:decimal ;
+        sh:minInclusive  0
+    ] .
+
+cat:CatXLTreatyShape a sh:NodeShape ;
+    sh:targetClass cat:CatXLTreaty ;
+    sh:property [
+        sh:path     cat:treatyId ;
+        sh:minCount 1 ;
+        sh:datatype xsd:string
+    ] ;
+    sh:property [
+        sh:path          cat:retention ;
+        sh:minCount      1 ;
+        sh:datatype      xsd:decimal ;
+        sh:minInclusive  0
+    ] ;
+    sh:property [
+        sh:path          cat:treatyLimit ;
+        sh:minCount      1 ;
+        sh:datatype      xsd:decimal ;
+        sh:minInclusive  0
+    ] ;
+    sh:property [
+        sh:path          cat:cessionRate ;
+        sh:minCount      1 ;
+        sh:datatype      xsd:decimal ;
+        sh:minInclusive  0 ;
+        sh:maxInclusive  1
+    ] .

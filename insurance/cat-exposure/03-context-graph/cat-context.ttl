@@ -1,0 +1,699 @@
+@prefix cat: <http://ontology-foundry.io/cat-exposure#> .
+@prefix data: <http://ontology-foundry.io/cat-exposure/data#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+cat: a owl:Ontology ;
+    rdfs:label "Catastrophe Exposure Ontology" ;
+    rdfs:comment "OWL 2 + SKOS + SHACL ontology for cat exposure TIV aggregation and PML reporting. Wave 1 uses territory labels; Wave 2 upgrade path: H3 geospatial index via Apache Sedona." .
+
+cat:CatModelKPIShape a sh:NodeShape ;
+    sh:property [ sh:datatype xsd:string ;
+            sh:minCount 1 ;
+            sh:path cat:kpiId ],
+        [ sh:class cat:PerilZone ;
+            sh:minCount 1 ;
+            sh:path cat:kpiForZone ],
+        [ sh:class cat:ReturnPeriod ;
+            sh:minCount 1 ;
+            sh:path cat:returnPeriod ],
+        [ sh:datatype xsd:decimal ;
+            sh:minCount 1 ;
+            sh:minInclusive 0 ;
+            sh:path cat:pmlGross ],
+        [ sh:datatype xsd:decimal ;
+            sh:minCount 1 ;
+            sh:minInclusive 0 ;
+            sh:path cat:pmlNet ] ;
+    sh:targetClass cat:CatModelKPI .
+
+cat:CatXLTreatyShape a sh:NodeShape ;
+    sh:property [ sh:datatype xsd:string ;
+            sh:minCount 1 ;
+            sh:path cat:treatyId ],
+        [ sh:datatype xsd:decimal ;
+            sh:minCount 1 ;
+            sh:minInclusive 0 ;
+            sh:path cat:retention ],
+        [ sh:datatype xsd:decimal ;
+            sh:minCount 1 ;
+            sh:minInclusive 0 ;
+            sh:path cat:treatyLimit ],
+        [ sh:datatype xsd:decimal ;
+            sh:maxInclusive 1 ;
+            sh:minCount 1 ;
+            sh:minInclusive 0 ;
+            sh:path cat:cessionRate ] ;
+    sh:targetClass cat:CatXLTreaty .
+
+cat:Peril_Flood a cat:Peril ;
+    skos:definition "Inland or coastal flooding. Modelled separately from storm surge in most cat models." ;
+    skos:prefLabel "Flood" .
+
+cat:Peril_Wildfire a cat:Peril ;
+    skos:definition "Wildfire and ember cast. Growing peril in Western US, particularly California." ;
+    skos:prefLabel "Wildfire" .
+
+cat:RiskObjectShape a sh:NodeShape ;
+    sh:property [ sh:datatype xsd:string ;
+            sh:minCount 1 ;
+            sh:path cat:riskId ],
+        [ sh:datatype xsd:decimal ;
+            sh:minCount 1 ;
+            sh:path cat:lat ],
+        [ sh:datatype xsd:decimal ;
+            sh:minCount 1 ;
+            sh:path cat:lon ],
+        [ sh:datatype xsd:decimal ;
+            sh:minCount 1 ;
+            sh:minInclusive 0 ;
+            sh:path cat:replacementValue ],
+        [ sh:datatype xsd:decimal ;
+            sh:minCount 1 ;
+            sh:minInclusive 0 ;
+            sh:path cat:tiv ],
+        [ sh:class cat:PerilZone ;
+            sh:minCount 1 ;
+            sh:path cat:inPerilZone ],
+        [ sh:in ( cat:GS_Confirmed cat:GS_Rooftop cat:GS_Parcel ) ;
+            sh:message "RiskObject geocode must be Confirmed, Rooftop, or Parcel before cat model run. Unconfirmed geocodes introduce systematic location error that is the single largest driver of cat model inaccuracy." ;
+            sh:minCount 1 ;
+            sh:path cat:geocodeStatus ] ;
+    sh:targetClass cat:RiskObject .
+
+cat:constructionClass a owl:ObjectProperty ;
+    rdfs:label "constructionClass" ;
+    rdfs:domain cat:RiskObject ;
+    rdfs:range cat:ConstructionClass .
+
+cat:occupancyType a owl:ObjectProperty ;
+    rdfs:label "occupancyType" ;
+    rdfs:domain cat:RiskObject ;
+    rdfs:range cat:OccupancyType .
+
+cat:treatyPeril a owl:ObjectProperty ;
+    rdfs:label "treatyPeril" ;
+    rdfs:domain cat:CatXLTreaty ;
+    rdfs:range cat:Peril .
+
+cat:treatyTerritory a owl:DatatypeProperty ;
+    rdfs:label "treatyTerritory" ;
+    rdfs:domain cat:CatXLTreaty ;
+    rdfs:range xsd:string .
+
+cat:zoneId a owl:DatatypeProperty ;
+    rdfs:label "zoneId" ;
+    rdfs:domain cat:PerilZone ;
+    rdfs:range xsd:string .
+
+cat:zonePeril a owl:ObjectProperty ;
+    rdfs:label "zonePeril" ;
+    rdfs:domain cat:PerilZone ;
+    rdfs:range cat:Peril .
+
+cat:zoneTerritory a owl:DatatypeProperty ;
+    rdfs:label "zoneTerritory" ;
+    rdfs:domain cat:PerilZone ;
+    rdfs:range xsd:string ;
+    skos:definition "Two-letter US state abbreviation for the zone. Wave 2 upgrade: replace with H3 resolution-5 index." .
+
+data:CXLT_FL_HU_L1 a cat:CatXLTreaty ;
+    cat:cessionRate 0.60 ;
+    cat:retention 5000.0 ;
+    cat:treatyId "CXLT-FL-HU-L1"^^xsd:string ;
+    cat:treatyLimit 10000.0 ;
+    cat:treatyPeril cat:Peril_Hurricane ;
+    cat:treatyTerritory "FL"^^xsd:string .
+
+data:CXLT_FL_HU_L2 a cat:CatXLTreaty ;
+    cat:cessionRate 0.45 ;
+    cat:retention 15000.0 ;
+    cat:treatyId "CXLT-FL-HU-L2"^^xsd:string ;
+    cat:treatyLimit 25000.0 ;
+    cat:treatyPeril cat:Peril_Hurricane ;
+    cat:treatyTerritory "FL"^^xsd:string .
+
+data:KPI_CA_EQ_100 a cat:CatModelKPI ;
+    cat:kpiForZone data:Zone_CA_Earthquake ;
+    cat:kpiId "KPI-CA-EQ-100"^^xsd:string ;
+    cat:pmlGross 3200.0 ;
+    cat:pmlNet 3200.0 ;
+    cat:returnPeriod cat:RP_100yr .
+
+data:KPI_CA_EQ_250 a cat:CatModelKPI ;
+    cat:kpiForZone data:Zone_CA_Earthquake ;
+    cat:kpiId "KPI-CA-EQ-250"^^xsd:string ;
+    cat:pmlGross 6800.0 ;
+    cat:pmlNet 6800.0 ;
+    cat:returnPeriod cat:RP_250yr .
+
+data:KPI_CA_EQ_500 a cat:CatModelKPI ;
+    cat:kpiForZone data:Zone_CA_Earthquake ;
+    cat:kpiId "KPI-CA-EQ-500"^^xsd:string ;
+    cat:pmlGross 11500.0 ;
+    cat:pmlNet 11500.0 ;
+    cat:returnPeriod cat:RP_500yr .
+
+data:KPI_FL_HU_100 a cat:CatModelKPI ;
+    cat:kpiForZone data:Zone_FL_Hurricane ;
+    cat:kpiId "KPI-FL-HU-100"^^xsd:string ;
+    cat:pmlGross 6800.0 ;
+    cat:pmlNet 5100.0 ;
+    cat:returnPeriod cat:RP_100yr .
+
+data:KPI_FL_HU_250 a cat:CatModelKPI ;
+    cat:kpiForZone data:Zone_FL_Hurricane ;
+    cat:kpiId "KPI-FL-HU-250"^^xsd:string ;
+    cat:pmlGross 12400.0 ;
+    cat:pmlNet 8900.0 ;
+    cat:returnPeriod cat:RP_250yr .
+
+data:KPI_FL_HU_500 a cat:CatModelKPI ;
+    cat:kpiForZone data:Zone_FL_Hurricane ;
+    cat:kpiId "KPI-FL-HU-500"^^xsd:string ;
+    cat:pmlGross 19500.0 ;
+    cat:pmlNet 13200.0 ;
+    cat:returnPeriod cat:RP_500yr .
+
+data:KPI_TX_WS_100 a cat:CatModelKPI ;
+    cat:kpiForZone data:Zone_TX_Windstorm ;
+    cat:kpiId "KPI-TX-WS-100"^^xsd:string ;
+    cat:pmlGross 850.0 ;
+    cat:pmlNet 850.0 ;
+    cat:returnPeriod cat:RP_100yr .
+
+data:KPI_TX_WS_250 a cat:CatModelKPI ;
+    cat:kpiForZone data:Zone_TX_Windstorm ;
+    cat:kpiId "KPI-TX-WS-250"^^xsd:string ;
+    cat:pmlGross 1600.0 ;
+    cat:pmlNet 1600.0 ;
+    cat:returnPeriod cat:RP_250yr .
+
+data:KPI_TX_WS_500 a cat:CatModelKPI ;
+    cat:kpiForZone data:Zone_TX_Windstorm ;
+    cat:kpiId "KPI-TX-WS-500"^^xsd:string ;
+    cat:pmlGross 2800.0 ;
+    cat:pmlNet 2800.0 ;
+    cat:returnPeriod cat:RP_500yr .
+
+data:RK_CA_001 a cat:RiskObject ;
+    cat:constructionClass cat:CC_RCShearWall ;
+    cat:geocodeStatus cat:GS_Confirmed ;
+    cat:inPerilZone data:Zone_CA_Earthquake ;
+    cat:lat 34.05 ;
+    cat:lon -118.24 ;
+    cat:occupancyType cat:OT_Residential ;
+    cat:replacementValue 850.0 ;
+    cat:riskId "RK-CA-001"^^xsd:string ;
+    cat:tiv 800.0 .
+
+data:RK_CA_002 a cat:RiskObject ;
+    cat:constructionClass cat:CC_SteelMomentFrame ;
+    cat:geocodeStatus cat:GS_Confirmed ;
+    cat:inPerilZone data:Zone_CA_Earthquake ;
+    cat:lat 37.77 ;
+    cat:lon -122.42 ;
+    cat:occupancyType cat:OT_Commercial ;
+    cat:replacementValue 4200.0 ;
+    cat:riskId "RK-CA-002"^^xsd:string ;
+    cat:tiv 4200.0 .
+
+data:RK_CA_003 a cat:RiskObject ;
+    cat:constructionClass cat:CC_WoodFrame ;
+    cat:geocodeStatus cat:GS_Confirmed ;
+    cat:inPerilZone data:Zone_CA_Earthquake ;
+    cat:lat 34.07 ;
+    cat:lon -118.26 ;
+    cat:occupancyType cat:OT_Residential ;
+    cat:replacementValue 720.0 ;
+    cat:riskId "RK-CA-003"^^xsd:string ;
+    cat:tiv 680.0 .
+
+data:RK_CA_004 a cat:RiskObject ;
+    cat:constructionClass cat:CC_SteelMomentFrame ;
+    cat:geocodeStatus cat:GS_Confirmed ;
+    cat:inPerilZone data:Zone_CA_Earthquake ;
+    cat:lat 37.79 ;
+    cat:lon -122.4 ;
+    cat:occupancyType cat:OT_Commercial ;
+    cat:replacementValue 3100.0 ;
+    cat:riskId "RK-CA-004"^^xsd:string ;
+    cat:tiv 3100.0 .
+
+data:RK_CA_005 a cat:RiskObject ;
+    cat:constructionClass cat:CC_MasonryNonDuctile ;
+    cat:geocodeStatus cat:GS_Rooftop ;
+    cat:inPerilZone data:Zone_CA_Earthquake ;
+    cat:lat 34.04 ;
+    cat:lon -118.22 ;
+    cat:occupancyType cat:OT_Residential ;
+    cat:replacementValue 680.0 ;
+    cat:riskId "RK-CA-005"^^xsd:string ;
+    cat:tiv 640.0 .
+
+data:RK_CA_006 a cat:RiskObject ;
+    cat:constructionClass cat:CC_RCShearWall ;
+    cat:geocodeStatus cat:GS_Unconfirmed ;
+    cat:inPerilZone data:Zone_CA_Earthquake ;
+    cat:lat 37.81 ;
+    cat:lon -122.38 ;
+    cat:occupancyType cat:OT_Industrial ;
+    cat:replacementValue 1900.0 ;
+    cat:riskId "RK-CA-006"^^xsd:string ;
+    cat:tiv 1900.0 .
+
+data:RK_FL_001 a cat:RiskObject ;
+    cat:constructionClass cat:CC_WoodFrame ;
+    cat:geocodeStatus cat:GS_Confirmed ;
+    cat:inPerilZone data:Zone_FL_Hurricane ;
+    cat:lat 25.77 ;
+    cat:lon -80.19 ;
+    cat:occupancyType cat:OT_Residential ;
+    cat:replacementValue 450.0 ;
+    cat:riskId "RK-FL-001"^^xsd:string ;
+    cat:tiv 400.0 .
+
+data:RK_FL_002 a cat:RiskObject ;
+    cat:constructionClass cat:CC_WoodFrame ;
+    cat:geocodeStatus cat:GS_Confirmed ;
+    cat:inPerilZone data:Zone_FL_Hurricane ;
+    cat:lat 25.76 ;
+    cat:lon -80.22 ;
+    cat:occupancyType cat:OT_Residential ;
+    cat:replacementValue 380.0 ;
+    cat:riskId "RK-FL-002"^^xsd:string ;
+    cat:tiv 350.0 .
+
+data:RK_FL_003 a cat:RiskObject ;
+    cat:constructionClass cat:CC_MasonryNonDuctile ;
+    cat:geocodeStatus cat:GS_Confirmed ;
+    cat:inPerilZone data:Zone_FL_Hurricane ;
+    cat:lat 26.12 ;
+    cat:lon -80.14 ;
+    cat:occupancyType cat:OT_Residential ;
+    cat:replacementValue 620.0 ;
+    cat:riskId "RK-FL-003"^^xsd:string ;
+    cat:tiv 580.0 .
+
+data:RK_FL_004 a cat:RiskObject ;
+    cat:constructionClass cat:CC_SteelMomentFrame ;
+    cat:geocodeStatus cat:GS_Confirmed ;
+    cat:inPerilZone data:Zone_FL_Hurricane ;
+    cat:lat 25.78 ;
+    cat:lon -80.18 ;
+    cat:occupancyType cat:OT_Commercial ;
+    cat:replacementValue 3200.0 ;
+    cat:riskId "RK-FL-004"^^xsd:string ;
+    cat:tiv 3200.0 .
+
+data:RK_FL_005 a cat:RiskObject ;
+    cat:constructionClass cat:CC_RCShearWall ;
+    cat:geocodeStatus cat:GS_Confirmed ;
+    cat:inPerilZone data:Zone_FL_Hurricane ;
+    cat:lat 26.11 ;
+    cat:lon -80.09 ;
+    cat:occupancyType cat:OT_Commercial ;
+    cat:replacementValue 1800.0 ;
+    cat:riskId "RK-FL-005"^^xsd:string ;
+    cat:tiv 1800.0 .
+
+data:RK_FL_006 a cat:RiskObject ;
+    cat:constructionClass cat:CC_WoodFrame ;
+    cat:geocodeStatus cat:GS_Confirmed ;
+    cat:inPerilZone data:Zone_FL_Hurricane ;
+    cat:lat 28.54 ;
+    cat:lon -81.38 ;
+    cat:occupancyType cat:OT_Residential ;
+    cat:replacementValue 290.0 ;
+    cat:riskId "RK-FL-006"^^xsd:string ;
+    cat:tiv 270.0 .
+
+data:RK_FL_007 a cat:RiskObject ;
+    cat:constructionClass cat:CC_WoodFrame ;
+    cat:geocodeStatus cat:GS_Confirmed ;
+    cat:inPerilZone data:Zone_FL_Hurricane ;
+    cat:lat 27.95 ;
+    cat:lon -82.46 ;
+    cat:occupancyType cat:OT_Residential ;
+    cat:replacementValue 510.0 ;
+    cat:riskId "RK-FL-007"^^xsd:string ;
+    cat:tiv 490.0 .
+
+data:RK_FL_008 a cat:RiskObject ;
+    cat:constructionClass cat:CC_SteelMomentFrame ;
+    cat:geocodeStatus cat:GS_Confirmed ;
+    cat:inPerilZone data:Zone_FL_Hurricane ;
+    cat:lat 25.79 ;
+    cat:lon -80.13 ;
+    cat:occupancyType cat:OT_Commercial ;
+    cat:replacementValue 4500.0 ;
+    cat:riskId "RK-FL-008"^^xsd:string ;
+    cat:tiv 4500.0 .
+
+data:RK_FL_009 a cat:RiskObject ;
+    cat:constructionClass cat:CC_WoodFrame ;
+    cat:geocodeStatus cat:GS_Rooftop ;
+    cat:inPerilZone data:Zone_FL_Hurricane ;
+    cat:lat 25.75 ;
+    cat:lon -80.25 ;
+    cat:occupancyType cat:OT_Residential ;
+    cat:replacementValue 340.0 ;
+    cat:riskId "RK-FL-009"^^xsd:string ;
+    cat:tiv 320.0 .
+
+data:RK_FL_010 a cat:RiskObject ;
+    cat:constructionClass cat:CC_RCShearWall ;
+    cat:geocodeStatus cat:GS_Confirmed ;
+    cat:inPerilZone data:Zone_FL_Hurricane ;
+    cat:lat 26.14 ;
+    cat:lon -80.11 ;
+    cat:occupancyType cat:OT_Industrial ;
+    cat:replacementValue 2100.0 ;
+    cat:riskId "RK-FL-010"^^xsd:string ;
+    cat:tiv 2100.0 .
+
+data:RK_FL_011 a cat:RiskObject ;
+    cat:constructionClass cat:CC_WoodFrame ;
+    cat:geocodeStatus cat:GS_Confirmed ;
+    cat:inPerilZone data:Zone_FL_Hurricane ;
+    cat:lat 25.8 ;
+    cat:lon -80.2 ;
+    cat:occupancyType cat:OT_Residential ;
+    cat:replacementValue 460.0 ;
+    cat:riskId "RK-FL-011"^^xsd:string ;
+    cat:tiv 440.0 .
+
+data:RK_FL_012 a cat:RiskObject ;
+    cat:constructionClass cat:CC_MasonryNonDuctile ;
+    cat:geocodeStatus cat:GS_Confirmed ;
+    cat:inPerilZone data:Zone_FL_Hurricane ;
+    cat:lat 26.09 ;
+    cat:lon -80.15 ;
+    cat:occupancyType cat:OT_Residential ;
+    cat:replacementValue 580.0 ;
+    cat:riskId "RK-FL-012"^^xsd:string ;
+    cat:tiv 560.0 .
+
+data:RK_FL_013 a cat:RiskObject ;
+    cat:constructionClass cat:CC_RCShearWall ;
+    cat:geocodeStatus cat:GS_Confirmed ;
+    cat:inPerilZone data:Zone_FL_Hurricane ;
+    cat:lat 25.81 ;
+    cat:lon -80.12 ;
+    cat:occupancyType cat:OT_Hospitality ;
+    cat:replacementValue 3600.0 ;
+    cat:riskId "RK-FL-013"^^xsd:string ;
+    cat:tiv 3200.0 .
+
+data:RK_FL_014 a cat:RiskObject ;
+    cat:constructionClass cat:CC_WoodFrame ;
+    cat:geocodeStatus cat:GS_Unconfirmed ;
+    cat:inPerilZone data:Zone_FL_Hurricane ;
+    cat:lat 25.65 ;
+    cat:lon -80.3 ;
+    cat:occupancyType cat:OT_Residential ;
+    cat:replacementValue 420.0 ;
+    cat:riskId "RK-FL-014"^^xsd:string ;
+    cat:tiv 400.0 .
+
+data:RK_FL_015 a cat:RiskObject ;
+    cat:constructionClass cat:CC_SteelMomentFrame ;
+    cat:geocodeStatus cat:GS_Unconfirmed ;
+    cat:inPerilZone data:Zone_FL_Hurricane ;
+    cat:lat 26.15 ;
+    cat:lon -80.08 ;
+    cat:occupancyType cat:OT_Commercial ;
+    cat:replacementValue 2800.0 ;
+    cat:riskId "RK-FL-015"^^xsd:string ;
+    cat:tiv 2800.0 .
+
+data:RK_TX_001 a cat:RiskObject ;
+    cat:constructionClass cat:CC_WoodFrame ;
+    cat:geocodeStatus cat:GS_Confirmed ;
+    cat:inPerilZone data:Zone_TX_Windstorm ;
+    cat:lat 29.76 ;
+    cat:lon -95.37 ;
+    cat:occupancyType cat:OT_Residential ;
+    cat:replacementValue 320.0 ;
+    cat:riskId "RK-TX-001"^^xsd:string ;
+    cat:tiv 300.0 .
+
+data:RK_TX_002 a cat:RiskObject ;
+    cat:constructionClass cat:CC_SteelMomentFrame ;
+    cat:geocodeStatus cat:GS_Confirmed ;
+    cat:inPerilZone data:Zone_TX_Windstorm ;
+    cat:lat 29.75 ;
+    cat:lon -95.36 ;
+    cat:occupancyType cat:OT_Commercial ;
+    cat:replacementValue 2200.0 ;
+    cat:riskId "RK-TX-002"^^xsd:string ;
+    cat:tiv 2200.0 .
+
+data:RK_TX_003 a cat:RiskObject ;
+    cat:constructionClass cat:CC_WoodFrame ;
+    cat:geocodeStatus cat:GS_Confirmed ;
+    cat:inPerilZone data:Zone_TX_Windstorm ;
+    cat:lat 30.27 ;
+    cat:lon -97.74 ;
+    cat:occupancyType cat:OT_Residential ;
+    cat:replacementValue 280.0 ;
+    cat:riskId "RK-TX-003"^^xsd:string ;
+    cat:tiv 260.0 .
+
+data:RK_TX_004 a cat:RiskObject ;
+    cat:constructionClass cat:CC_RCShearWall ;
+    cat:geocodeStatus cat:GS_Confirmed ;
+    cat:inPerilZone data:Zone_TX_Windstorm ;
+    cat:lat 29.77 ;
+    cat:lon -95.38 ;
+    cat:occupancyType cat:OT_Industrial ;
+    cat:replacementValue 1500.0 ;
+    cat:riskId "RK-TX-004"^^xsd:string ;
+    cat:tiv 1500.0 .
+
+cat:GS_Parcel a cat:GeocodeStatus ;
+    skos:definition "Parcel centroid geocode. Acceptable accuracy; qualifies for cat model run." ;
+    skos:prefLabel "Parcel" .
+
+cat:OT_Hospitality a cat:OccupancyType ;
+    skos:definition "Hotel, resort, or entertainment venue. High coastal concentration elevates hurricane exposure." ;
+    skos:prefLabel "Hospitality" .
+
+cat:Peril_Earthquake a cat:Peril ;
+    skos:definition "Ground shaking from tectonic fault slip. Primary peril for California, Pacific Northwest, and New Madrid zone." ;
+    skos:prefLabel "Earthquake" .
+
+cat:Peril_Windstorm a cat:Peril ;
+    skos:definition "Severe convective storm wind, hail, and tornado. Dominant peril in the US Central Plains and Gulf Coast." ;
+    skos:prefLabel "Windstorm" .
+
+cat:cessionRate a owl:DatatypeProperty ;
+    rdfs:label "cessionRate" ;
+    rdfs:domain cat:CatXLTreaty ;
+    rdfs:range xsd:decimal ;
+    skos:definition "Fraction of the layer ceded to the reinsurer (0.0 – 1.0)." .
+
+cat:geocodeStatus a owl:ObjectProperty ;
+    rdfs:label "geocodeStatus" ;
+    rdfs:domain cat:RiskObject ;
+    rdfs:range cat:GeocodeStatus ;
+    skos:definition "Precision level of the RiskObject's latitude/longitude. Unconfirmed objects are excluded from cat model aggregation by the SHACL guardrail." .
+
+cat:inPerilZone a owl:ObjectProperty ;
+    rdfs:label "inPerilZone" ;
+    rdfs:domain cat:RiskObject ;
+    rdfs:range cat:PerilZone ;
+    skos:definition "Assigns a RiskObject to its primary PerilZone for TIV accumulation purposes." .
+
+cat:kpiForZone a owl:ObjectProperty ;
+    rdfs:label "kpiForZone" ;
+    rdfs:domain cat:CatModelKPI ;
+    rdfs:range cat:PerilZone ;
+    skos:definition "Links a CatModelKPI to the PerilZone whose exposure it characterises." .
+
+cat:kpiId a owl:DatatypeProperty ;
+    rdfs:label "kpiId" ;
+    rdfs:domain cat:CatModelKPI ;
+    rdfs:range xsd:string .
+
+cat:lat a owl:DatatypeProperty ;
+    rdfs:label "lat" ;
+    rdfs:domain cat:RiskObject ;
+    rdfs:range xsd:decimal ;
+    skos:definition "WGS-84 latitude of the RiskObject in decimal degrees." .
+
+cat:lon a owl:DatatypeProperty ;
+    rdfs:label "lon" ;
+    rdfs:domain cat:RiskObject ;
+    rdfs:range xsd:decimal ;
+    skos:definition "WGS-84 longitude of the RiskObject in decimal degrees." .
+
+cat:pmlGross a owl:DatatypeProperty ;
+    rdfs:label "pmlGross" ;
+    rdfs:domain cat:CatModelKPI ;
+    rdfs:range xsd:decimal ;
+    skos:definition "Probable Maximum Loss before reinsurance, in USD thousands." .
+
+cat:pmlNet a owl:DatatypeProperty ;
+    rdfs:label "pmlNet" ;
+    rdfs:domain cat:CatModelKPI ;
+    rdfs:range xsd:decimal ;
+    skos:definition "Probable Maximum Loss after cat XL treaty recoveries, in USD thousands." .
+
+cat:replacementValue a owl:DatatypeProperty ;
+    rdfs:label "replacementValue" ;
+    rdfs:domain cat:RiskObject ;
+    rdfs:range xsd:decimal ;
+    skos:definition "Market replacement cost of the RiskObject in USD thousands." .
+
+cat:retention a owl:DatatypeProperty ;
+    rdfs:label "retention" ;
+    rdfs:domain cat:CatXLTreaty ;
+    rdfs:range xsd:decimal ;
+    skos:definition "Loss amount the insurer retains before the treaty responds, in USD thousands." .
+
+cat:returnPeriod a owl:ObjectProperty ;
+    rdfs:label "returnPeriod" ;
+    rdfs:domain cat:CatModelKPI ;
+    rdfs:range cat:ReturnPeriod .
+
+cat:riskId a owl:DatatypeProperty ;
+    rdfs:label "riskId" ;
+    rdfs:domain cat:RiskObject ;
+    rdfs:range xsd:string .
+
+cat:tiv a owl:DatatypeProperty ;
+    rdfs:label "tiv" ;
+    rdfs:domain cat:RiskObject ;
+    rdfs:range xsd:decimal ;
+    skos:definition "Total Insured Value — the amount covered by the policy, in USD thousands. May be less than replacementValue when co-insurance applies." .
+
+cat:treatyId a owl:DatatypeProperty ;
+    rdfs:label "treatyId" ;
+    rdfs:domain cat:CatXLTreaty ;
+    rdfs:range xsd:string .
+
+cat:treatyLimit a owl:DatatypeProperty ;
+    rdfs:label "treatyLimit" ;
+    rdfs:domain cat:CatXLTreaty ;
+    rdfs:range xsd:decimal ;
+    skos:definition "Maximum treaty recovery within the layer, in USD thousands." .
+
+cat:CC_MasonryNonDuctile a cat:ConstructionClass ;
+    skos:definition "Unreinforced or lightly reinforced masonry — high seismic vulnerability. Common in pre-1980 US construction." ;
+    skos:prefLabel "Masonry Non-Ductile" .
+
+cat:GS_Rooftop a cat:GeocodeStatus ;
+    skos:definition "Rooftop-level geocode. High accuracy; qualifies for cat model run." ;
+    skos:prefLabel "Rooftop" .
+
+cat:GS_Unconfirmed a cat:GeocodeStatus ;
+    skos:definition "Unresolved geocode — ZIP centroid or manual entry without verification. SHACL constraint violation; excluded from cat model aggregation." ;
+    skos:prefLabel "Unconfirmed" .
+
+cat:OT_Industrial a cat:OccupancyType ;
+    skos:definition "Manufacturing, warehouse, or logistics facility. Business interruption exposure often exceeds physical damage." ;
+    skos:prefLabel "Industrial" .
+
+cat:Peril_Hurricane a cat:Peril ;
+    skos:definition "Atlantic tropical cyclone (wind + storm surge). Primary peril for the US Gulf Coast and Southeast." ;
+    skos:prefLabel "Hurricane" .
+
+cat:RP_100yr a cat:ReturnPeriod ;
+    skos:definition "Exceedance probability of 1% per annum. Standard minimum capital benchmark." ;
+    skos:prefLabel "1-in-100 year" .
+
+cat:RP_250yr a cat:ReturnPeriod ;
+    skos:definition "Exceedance probability of 0.4% per annum. Lloyd's standard and typical Solvency II SCR benchmark." ;
+    skos:prefLabel "1-in-250 year" .
+
+cat:RP_500yr a cat:ReturnPeriod ;
+    skos:definition "Exceedance probability of 0.2% per annum. Used for stress scenarios and economic capital modelling." ;
+    skos:prefLabel "1-in-500 year" .
+
+cat:ConstructionClass a owl:Class ;
+    rdfs:label "Construction Class" ;
+    skos:definition "The structural material classification of a RiskObject, used by cat models to determine vulnerability curves." .
+
+cat:GeocodeStatus a owl:Class ;
+    rdfs:label "Geocode Status" ;
+    skos:definition "The precision level of a RiskObject's latitude/longitude coordinate. Only Confirmed, Rooftop, and Parcel statuses are accepted by the SHACL geocode guardrail; Unconfirmed triggers a constraint violation and blocks the cat model run." .
+
+cat:OccupancyType a owl:Class ;
+    rdfs:label "Occupancy Type" ;
+    skos:definition "The primary use category of a RiskObject — determines replacement cost benchmarks and demand-surge factors." .
+
+cat:ReturnPeriod a owl:Class ;
+    rdfs:label "Return Period" ;
+    skos:definition "The recurrence interval for a PML estimate, expressed as a 1-in-N year event (100yr, 250yr, 500yr). The 1-in-250yr is the standard solvency II and Lloyd's internal capital benchmark." .
+
+cat:CC_RCShearWall a cat:ConstructionClass ;
+    skos:definition "Reinforced concrete shear wall construction — high seismic and wind resistance; heavy replacement cost." ;
+    skos:prefLabel "RC Shear Wall" .
+
+cat:CC_SteelMomentFrame a cat:ConstructionClass ;
+    skos:definition "Steel frame with moment-resisting connections — excellent seismic ductility; good wind resistance." ;
+    skos:prefLabel "Steel Moment Frame" .
+
+cat:OT_Commercial a cat:OccupancyType ;
+    skos:definition "Commercial office or retail. Higher demand-surge factor than residential post-event." ;
+    skos:prefLabel "Commercial" .
+
+cat:Peril a owl:Class ;
+    rdfs:label "Peril" ;
+    skos:definition "The natural hazard driving the catastrophe exposure (hurricane, earthquake, flood, wildfire, windstorm)." .
+
+data:Zone_TX_Windstorm a cat:PerilZone ;
+    cat:zoneId "Zone_TX_Windstorm"^^xsd:string ;
+    cat:zonePeril cat:Peril_Windstorm ;
+    cat:zoneTerritory "TX"^^xsd:string ;
+    rdfs:comment "Texas Gulf Windstorm Zone"^^xsd:string .
+
+cat:CatXLTreaty a owl:Class ;
+    rdfs:label "Cat Excess-of-Loss Treaty" ;
+    skos:definition "A reinsurance treaty that indemnifies the insurer for aggregate cat losses exceeding the retention up to the treaty limit. The cession rate is the fraction of the layer ceded to the reinsurer." .
+
+data:Zone_CA_Earthquake a cat:PerilZone ;
+    cat:zoneId "Zone_CA_Earthquake"^^xsd:string ;
+    cat:zonePeril cat:Peril_Earthquake ;
+    cat:zoneTerritory "CA"^^xsd:string ;
+    rdfs:comment "California Earthquake Zone"^^xsd:string .
+
+owl:Class rdfs:subClassOf rdfs:Class .
+
+cat:CC_WoodFrame a cat:ConstructionClass ;
+    skos:definition "Light wood framing — dominant in US residential. High wind vulnerability; moderate seismic ductility." ;
+    skos:prefLabel "Wood Frame" .
+
+cat:PerilZone a owl:Class ;
+    rdfs:label "Peril Zone" ;
+    skos:definition "A named territory × peril combination that acts as the aggregation unit for TIV accumulation and cat model KPI lookup. Wave 1: territory is a string label (FL, CA, TX). Wave 2 upgrade: H3 hexagonal index via Apache Sedona." .
+
+cat:OT_Residential a cat:OccupancyType ;
+    skos:definition "Single-family or low-rise residential dwelling. Replacement cost benchmarked by NFIP/ISO." ;
+    skos:prefLabel "Residential" .
+
+cat:CatModelKPI a owl:Class ;
+    rdfs:label "Cat Model KPI" ;
+    skos:definition "A pre-seeded Probable Maximum Loss estimate from an external cat model (RMS Miu or AIR Touchstone) for a given PerilZone at a specified return period. PML values are bound as read-only triples — never recomputed inside the ontology. Gross PML is before reinsurance; net PML is after cat XL treaty recoveries." .
+
+owl:DatatypeProperty rdfs:subClassOf rdf:Property .
+
+data:Zone_FL_Hurricane a cat:PerilZone ;
+    cat:zoneId "Zone_FL_Hurricane"^^xsd:string ;
+    cat:zonePeril cat:Peril_Hurricane ;
+    cat:zoneTerritory "FL"^^xsd:string ;
+    rdfs:comment "Florida Hurricane Zone"^^xsd:string .
+
+cat:GS_Confirmed a cat:GeocodeStatus ;
+    skos:definition "Address-level match against authoritative geocoder. Highest accuracy; qualifies for cat model run." ;
+    skos:prefLabel "Confirmed" .
+
+cat:RiskObject a owl:Class ;
+    rdfs:label "Risk Object" ;
+    skos:definition "An insured physical asset — a building or structure — characterised by its location, construction type, occupancy, and replacement value. The single largest driver of cat model accuracy is RiskObject geocoding precision." .
+
