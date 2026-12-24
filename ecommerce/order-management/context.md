@@ -44,6 +44,7 @@ An online store: customers, orders, products and variants, payments and shipment
 
 - Add the store policy documents and answer questions that need both rules and rows
 - Retrieve only the relevant part of the graph for each question
+- Count distinct orders after joining order lines, and format large numbers in code rather than in the model
 - State the order id format and the customer key in the ontology, then re-run the benchmark
 - Run the same golden questions against AWS Context and compare
 

@@ -1,0 +1,229 @@
+{
+  "scenarios": [
+    {
+      "scenarioId": "AWS-01",
+      "query": "How many different products does the store sell?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "The store sells 50 products."
+        }
+      }
+    },
+    {
+      "scenarioId": "AWS-02",
+      "query": "How many T-Shirt variants are available to buy right now?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "10 T-Shirt variants are available."
+        }
+      }
+    },
+    {
+      "scenarioId": "AWS-03",
+      "query": "How many orders are still pending, and what are they worth in total?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "423 orders are pending, worth $727,580.50 in total."
+        }
+      }
+    },
+    {
+      "scenarioId": "AWS-04",
+      "query": "How many orders are there in each status?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "Orders by status: pending 423, delivered 373, cancelled 102, processed 102."
+        }
+      }
+    },
+    {
+      "scenarioId": "AWS-05",
+      "query": "How many refunds has the store issued, and how much did they total?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "The store issued 102 refunds totalling $174,087.69."
+        }
+      }
+    },
+    {
+      "scenarioId": "AWS-06",
+      "query": "Which product brought in the most revenue from delivered orders?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "Digital Camera, with $106,557.95 from delivered orders."
+        }
+      }
+    },
+    {
+      "scenarioId": "AWS-07",
+      "query": "Which customer has placed the most orders?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "Harper Johansson, with 9 orders."
+        }
+      }
+    },
+    {
+      "scenarioId": "AWS-08",
+      "query": "How many customers have never placed an order?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "62 customers have never placed an order."
+        }
+      }
+    },
+    {
+      "scenarioId": "AWS-09",
+      "query": "How many saved payment methods of each kind do customers have?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "Saved payment methods: 239 credit cards, 234 gift cards, 222 PayPal accounts."
+        }
+      }
+    },
+    {
+      "scenarioId": "AWS-10",
+      "query": "How many customers have had an order shipped somewhere other than their home address, and how many orders was that?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "163 customers, across 200 orders."
+        }
+      }
+    },
+    {
+      "scenarioId": "AWS-11",
+      "query": "Which state do the most customers live in?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "TX, with 112 customers."
+        }
+      }
+    },
+    {
+      "scenarioId": "AWS-12",
+      "query": "Which product has the single most expensive variant, and what does it cost?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "Espresso Machine, at $3,289.46."
+        }
+      }
+    },
+    {
+      "scenarioId": "AWS-13",
+      "query": "What is the combined balance of all customers' gift cards?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "$12,348.00 across 234 gift cards."
+        }
+      }
+    },
+    {
+      "scenarioId": "AWS-14",
+      "query": "How many orders include at least one laptop?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "79 orders include a laptop."
+        }
+      }
+    },
+    {
+      "scenarioId": "AWS-15",
+      "query": "Can a customer cancel an order that has already been processed?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "No. Only orders that are still pending can be cancelled."
+        }
+      }
+    },
+    {
+      "scenarioId": "AWS-16",
+      "query": "How long does a refund take to arrive?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "Refunds to a gift card are immediate; refunds to other payment methods take 5 to 7 business days."
+        }
+      }
+    },
+    {
+      "scenarioId": "AWS-17",
+      "query": "What reasons can a customer give for cancelling an order?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "Either 'no longer needed' or 'ordered by mistake'."
+        }
+      }
+    },
+    {
+      "scenarioId": "AWS-18",
+      "query": "Can a customer exchange a delivered shirt for a pair of shoes?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "No. An item can only be exchanged for another variant of the same product."
+        }
+      }
+    },
+    {
+      "scenarioId": "AWS-19",
+      "query": "How does support confirm who a customer is?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "By finding their account from their email, or from their name and ZIP code."
+        }
+      }
+    },
+    {
+      "scenarioId": "AWS-20",
+      "query": "Where can the refund for a returned item go?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "To the original payment method or to an existing gift card."
+        }
+      }
+    },
+    {
+      "scenarioId": "AWS-21",
+      "query": "What did Ivan Hernandez ask customer support to do about order #W5838674?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "Ivan Hernandez asked to exchange the Espresso Machine (pressure: 15 bar to 9 bar) and the Laptop (processor: i5 to i7; ram: 16GB to 32GB; storage: 512GB SSD to 1TB SSD)."
+        }
+      }
+    },
+    {
+      "scenarioId": "AWS-22",
+      "query": "What did Fatima Wilson ask customer support to do about order #W5272531?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "Fatima Wilson asked to return the Electric Kettle, Electric Toothbrush (x2), and Hiking Boots, with the refund going to their credit card."
+        }
+      }
+    },
+    {
+      "scenarioId": "AWS-23",
+      "query": "What did Emma Smith ask customer support to do about order #W2417020?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "Emma Smith asked to cancel the order, giving the reason 'no longer needed'."
+        }
+      }
+    },
+    {
+      "scenarioId": "AWS-24",
+      "query": "What did Aarav Anderson ask customer support to do about order #W9300146?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "Aarav Anderson asked to change the Desk Lamp (brightness: low to medium; power source: USB to AC adapter)."
+        }
+      }
+    },
+    {
+      "scenarioId": "AWS-25",
+      "query": "How much did Ivan Hernandez pay for the delivered order they asked to exchange items from?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "$6,070.19, for order #W5838674."
+        }
+      }
+    }
+  ]
+}

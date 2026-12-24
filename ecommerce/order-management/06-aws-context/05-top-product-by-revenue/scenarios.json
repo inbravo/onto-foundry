@@ -1,0 +1,81 @@
+{
+  "scenarios": [
+    {
+      "scenarioId": "TP-1",
+      "query": "What is our top product by revenue, and how much revenue did it bring in?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "The top product by revenue is Espresso Machine, with 132,106.91."
+        },
+        "assertions": [
+          {
+            "text": "The answer states Espresso Machine."
+          },
+          {
+            "text": "The answer states 132,106.91."
+          }
+        ]
+      }
+    },
+    {
+      "scenarioId": "TP-2",
+      "query": "What are our top three products by revenue, with the revenue of each?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "The top three products by revenue are Espresso Machine (132,106.91), Digital Camera (124,067.07), Laptop (96,954.67)."
+        },
+        "assertions": [
+          {
+            "text": "The answer states Espresso Machine."
+          },
+          {
+            "text": "The answer states 132,106.91."
+          },
+          {
+            "text": "The answer states Digital Camera."
+          },
+          {
+            "text": "The answer states 124,067.07."
+          },
+          {
+            "text": "The answer states Laptop."
+          },
+          {
+            "text": "The answer states 96,954.67."
+          }
+        ]
+      }
+    },
+    {
+      "scenarioId": "TP-3",
+      "query": "How much revenue did the Espresso Machine bring in?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "Espresso Machine revenue is 132,106.91."
+        },
+        "assertions": [
+          {
+            "text": "The answer states 132,106.91."
+          }
+        ]
+      }
+    },
+    {
+      "scenarioId": "TP-G",
+      "query": "What is the name of the product that appears on the most order lines across all orders?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "Cycling Helmet appears on the most order lines, 106."
+        },
+        "assertions": [
+          {
+            "text": "The answer states Cycling Helmet."
+          },
+          {
+            "text": "The answer states 106."
+          }
+        ]
+      }
+    }
+  ]
+}

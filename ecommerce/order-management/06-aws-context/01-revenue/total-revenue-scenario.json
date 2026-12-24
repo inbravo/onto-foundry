@@ -1,0 +1,14 @@
+{
+  "scenarios": [
+    {
+      "scenarioId": "REV-1",
+      "query": "What is our total revenue?",
+      "groundTruth": {
+        "expectedResponse": { "text": "Total revenue is 775,152.87." },
+        "assertions": [
+          { "text": "The answer states that total revenue is 775,152.87." }
+        ]
+      }
+    }
+  ]
+}

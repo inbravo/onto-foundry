@@ -1,0 +1,60 @@
+{
+  "scenarios": [
+    {
+      "scenarioId": "BL-1",
+      "query": "What is our open order backlog?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "The open order backlog is 876,181.54."
+        },
+        "assertions": [
+          {
+            "text": "The answer states 876,181.54."
+          }
+        ]
+      }
+    },
+    {
+      "scenarioId": "BL-2",
+      "query": "How many orders are in the open order backlog?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "There are 525 orders in the open order backlog."
+        },
+        "assertions": [
+          {
+            "text": "The answer states 525."
+          }
+        ]
+      }
+    },
+    {
+      "scenarioId": "BL-3",
+      "query": "How much of the open order backlog is for the Espresso Machine product?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "Espresso Machine accounts for 146,570.87 of the open order backlog."
+        },
+        "assertions": [
+          {
+            "text": "The answer states 146,570.87."
+          }
+        ]
+      }
+    },
+    {
+      "scenarioId": "BL-G",
+      "query": "How many orders are pending?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "There are 423 pending orders."
+        },
+        "assertions": [
+          {
+            "text": "The answer states 423."
+          }
+        ]
+      }
+    }
+  ]
+}

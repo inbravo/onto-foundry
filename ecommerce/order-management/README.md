@@ -32,11 +32,13 @@ ecommerce/order-management/
 ├── 04-agent-query/
 │   ├── context.py               # graph → the text the model reads
 │   └── agent.py                 # question → SQL → answer
-└── 05-benchmark/
-    ├── golden_questions.json    # 20 questions, golden SQL and answers
-    ├── run_benchmark.py         # with and without the ontology
-    ├── results.md               # latest scores
-    └── results.json             # the SQL the model wrote
+├── 05-benchmark/
+│   ├── golden_questions.json    # 20 questions, golden SQL and answers
+│   ├── run_benchmark.py         # with and without the ontology
+│   ├── results.md               # latest scores
+│   └── results.json             # the SQL the model wrote
+└── 06-aws-context/              # before/after metric tests for AWS Context
+    └── README.md                # how to run them
 ```
 
 ---
@@ -81,6 +83,8 @@ Custom question:
 .venv/bin/python ecommerce/order-management/04-agent-query/agent.py "How many orders are cancellable?"
 ```
 
+**Read the printed `Result`, not only the sentence.** The first demo question asks for a count and a total together, and `qwen2.5` gets it wrong: it counts order lines (1,277) instead of orders (423), then misquotes the total. Asked separately, as in the benchmark, both are correct (423 and 727,580.50).
+
 ---
 
 ## Ontology
@@ -100,12 +104,12 @@ The terms and measures are **this example's own definitions**. Change them to ma
 
 `qwen2.5`, temperature 0, one run. Full table in [results.md](05-benchmark/results.md).
 
-| Condition | Correct | Tokens per question |
-|---|---|---|
-| Tables and columns only | 11 / 20 | 2,270 |
-| With the ontology | 17 / 20 | 3,506 |
+| Condition | Query correct | Answer also stated correctly | Tokens per question |
+|---|---|---|---|
+| Tables and columns only | 11 / 20 | 10 / 20 | 2,270 |
+| With the ontology | 17 / 20 | 16 / 20 | 3,506 |
 
-Correct means the agent's last query returned the golden rows.
+**Query correct** means the agent's last query returned the golden rows. **Stated correctly** means the written answer also quotes them. In both conditions the model ran the right query for delivered order value (626,551.83) and then wrote 62,655.18.
 
 **How to read it**
 - The six gains are mostly questions that use a business term or a join the term explains. The golden answers follow the definitions in the ontology, so this measures whether *supplying your definitions* helps. It is not a general accuracy figure.
@@ -130,7 +134,7 @@ Correct means the agent's last query returned the golden rows.
 
 ## Not included
 
-- The sample's documents (store policy, support chats), glossary terms and its 25 test questions.
+- The sample's documents (store policy, support chats) and glossary terms. Its 25 test questions are in [06-aws-context](06-aws-context/README.md).
 - Retrieval: the whole map goes into the prompt. This works for nine tables, not for hundreds.
 
 ---

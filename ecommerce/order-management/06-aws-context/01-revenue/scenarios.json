@@ -1,0 +1,66 @@
+{
+  "scenarios": [
+    {
+      "scenarioId": "REV-1",
+      "query": "What is our total revenue?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "Total revenue is 775,152.87."
+        },
+        "assertions": [
+          {
+            "text": "The answer states 775,152.87."
+          }
+        ]
+      }
+    },
+    {
+      "scenarioId": "REV-2",
+      "query": "How much revenue has the Jigsaw Puzzle product brought in?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "Jigsaw Puzzle revenue is 2,730.27."
+        },
+        "assertions": [
+          {
+            "text": "The answer states 2,730.27."
+          }
+        ]
+      }
+    },
+    {
+      "scenarioId": "REV-3",
+      "query": "Which customer has brought in the most revenue, and how much?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "Yara Moore brought in the most revenue, 12,157.03."
+        },
+        "assertions": [
+          {
+            "text": "The answer states Yara."
+          },
+          {
+            "text": "The answer states Moore."
+          },
+          {
+            "text": "The answer states 12,157.03."
+          }
+        ]
+      }
+    },
+    {
+      "scenarioId": "REV-G",
+      "query": "What is the total value of pending orders?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "The total value of pending orders is 727,580.50."
+        },
+        "assertions": [
+          {
+            "text": "The answer states 727,580.50."
+          }
+        ]
+      }
+    }
+  ]
+}

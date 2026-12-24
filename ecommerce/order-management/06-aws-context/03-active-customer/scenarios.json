@@ -1,0 +1,60 @@
+{
+  "scenarios": [
+    {
+      "scenarioId": "AC-1",
+      "query": "How many active customers do we have?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "There are 425 active customers."
+        },
+        "assertions": [
+          {
+            "text": "The answer states 425."
+          }
+        ]
+      }
+    },
+    {
+      "scenarioId": "AC-2",
+      "query": "How many of our customers are not active?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "75 customers are not active."
+        },
+        "assertions": [
+          {
+            "text": "The answer states 75."
+          }
+        ]
+      }
+    },
+    {
+      "scenarioId": "AC-3",
+      "query": "How many active customers live in Texas?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "97 active customers live in Texas."
+        },
+        "assertions": [
+          {
+            "text": "The answer states 97."
+          }
+        ]
+      }
+    },
+    {
+      "scenarioId": "AC-G",
+      "query": "How many customers have never placed an order?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "62 customers have never placed an order."
+        },
+        "assertions": [
+          {
+            "text": "The answer states 62."
+          }
+        ]
+      }
+    }
+  ]
+}

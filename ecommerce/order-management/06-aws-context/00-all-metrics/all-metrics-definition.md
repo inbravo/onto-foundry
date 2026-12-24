@@ -1,0 +1,22 @@
+# Store metrics: all
+- Revenue is the total line price (sum of order_items.price) of orders that are processed or delivered, in USD.
+- Revenue excludes pending orders, which can still be cancelled or modified, and cancelled orders, which were refunded.
+- Revenue is not net sales (charges minus refunds) or gross charges (all payments before refunds).
+- Order value is not revenue: it is the sum of order_items.price for the orders asked about, whatever their status.
+- Open orders are orders whose status is 'pending' or 'processed'. Delivered and cancelled orders are not open.
+- Open order backlog is the value of open orders: the sum of their order_items.price.
+- The number of orders in the backlog is the number of distinct open orders.
+- Pending orders alone are not the backlog.
+- An active customer has at least one order whose status is pending, processed or delivered.
+- A customer with only cancelled orders, or with no orders, is not active.
+- Customers who are not active are all customers minus active customers.
+- Count customers by user_id, never by name.
+- A repeat customer has two or more orders with status 'delivered'.
+- Pending, processed and cancelled orders do not count towards being a repeat customer.
+- Orders from repeat customers means their delivered orders only.
+- The top product by revenue has the highest revenue, not the most units or the most orders.
+- A product includes all its variants: group by order_items.product_id and show products.name.
+- For revenue or sales by state, use the state the order was shipped to: orders.ship_state.
+- customers.state is where the customer lives. Use it only for questions about where customers live.
+- Apply a definition above only when the question uses that term. Otherwise include orders of every status.
+- Say which definition you used.

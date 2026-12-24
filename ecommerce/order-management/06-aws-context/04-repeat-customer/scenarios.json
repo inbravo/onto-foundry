@@ -1,0 +1,66 @@
+{
+  "scenarios": [
+    {
+      "scenarioId": "RP-1",
+      "query": "How many repeat customers do we have?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "There are 81 repeat customers."
+        },
+        "assertions": [
+          {
+            "text": "The answer states 81."
+          }
+        ]
+      }
+    },
+    {
+      "scenarioId": "RP-2",
+      "query": "How many orders came from repeat customers?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "Repeat customers account for 172 orders."
+        },
+        "assertions": [
+          {
+            "text": "The answer states 172."
+          }
+        ]
+      }
+    },
+    {
+      "scenarioId": "RP-3",
+      "query": "How many repeat customers live in California?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "11 repeat customers live in California."
+        },
+        "assertions": [
+          {
+            "text": "The answer states 11."
+          }
+        ]
+      }
+    },
+    {
+      "scenarioId": "RP-G",
+      "query": "Which customer has placed the most orders, and how many?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "Harper Johansson has placed the most orders, with 9."
+        },
+        "assertions": [
+          {
+            "text": "The answer states Harper."
+          },
+          {
+            "text": "The answer states Johansson."
+          },
+          {
+            "text": "The answer states 9."
+          }
+        ]
+      }
+    }
+  ]
+}

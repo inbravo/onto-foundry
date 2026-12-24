@@ -1,0 +1,75 @@
+{
+  "scenarios": [
+    {
+      "scenarioId": "ST-1",
+      "query": "What is our revenue in Texas?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "Revenue in Texas is 191,299.23."
+        },
+        "assertions": [
+          {
+            "text": "The answer states 191,299.23."
+          }
+        ]
+      }
+    },
+    {
+      "scenarioId": "ST-2",
+      "query": "What is our revenue in California?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "Revenue in California is 165,748.01."
+        },
+        "assertions": [
+          {
+            "text": "The answer states 165,748.01."
+          }
+        ]
+      }
+    },
+    {
+      "scenarioId": "ST-3",
+      "query": "Which three states bring in the most revenue, and how much does each bring in?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "The top three states by revenue are TX (191,299.23), CA (165,748.01), CO (57,049.33)."
+        },
+        "assertions": [
+          {
+            "text": "The answer states TX."
+          },
+          {
+            "text": "The answer states 191,299.23."
+          },
+          {
+            "text": "The answer states CA."
+          },
+          {
+            "text": "The answer states 165,748.01."
+          },
+          {
+            "text": "The answer states CO."
+          },
+          {
+            "text": "The answer states 57,049.33."
+          }
+        ]
+      }
+    },
+    {
+      "scenarioId": "ST-G",
+      "query": "How many customers live in Texas?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "112 customers live in Texas."
+        },
+        "assertions": [
+          {
+            "text": "The answer states 112."
+          }
+        ]
+      }
+    }
+  ]
+}

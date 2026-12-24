@@ -1,0 +1,388 @@
+{
+  "scenarios": [
+    {
+      "scenarioId": "REV-1",
+      "query": "What is our total revenue?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "Total revenue is 775,152.87."
+        },
+        "assertions": [
+          {
+            "text": "The answer states 775,152.87."
+          }
+        ]
+      }
+    },
+    {
+      "scenarioId": "REV-2",
+      "query": "How much revenue has the Jigsaw Puzzle product brought in?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "Jigsaw Puzzle revenue is 2,730.27."
+        },
+        "assertions": [
+          {
+            "text": "The answer states 2,730.27."
+          }
+        ]
+      }
+    },
+    {
+      "scenarioId": "REV-3",
+      "query": "Which customer has brought in the most revenue, and how much?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "Yara Moore brought in the most revenue, 12,157.03."
+        },
+        "assertions": [
+          {
+            "text": "The answer states Yara."
+          },
+          {
+            "text": "The answer states Moore."
+          },
+          {
+            "text": "The answer states 12,157.03."
+          }
+        ]
+      }
+    },
+    {
+      "scenarioId": "REV-G",
+      "query": "What is the total value of pending orders?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "The total value of pending orders is 727,580.50."
+        },
+        "assertions": [
+          {
+            "text": "The answer states 727,580.50."
+          }
+        ]
+      }
+    },
+    {
+      "scenarioId": "BL-1",
+      "query": "What is our open order backlog?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "The open order backlog is 876,181.54."
+        },
+        "assertions": [
+          {
+            "text": "The answer states 876,181.54."
+          }
+        ]
+      }
+    },
+    {
+      "scenarioId": "BL-2",
+      "query": "How many orders are in the open order backlog?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "There are 525 orders in the open order backlog."
+        },
+        "assertions": [
+          {
+            "text": "The answer states 525."
+          }
+        ]
+      }
+    },
+    {
+      "scenarioId": "BL-3",
+      "query": "How much of the open order backlog is for the Espresso Machine product?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "Espresso Machine accounts for 146,570.87 of the open order backlog."
+        },
+        "assertions": [
+          {
+            "text": "The answer states 146,570.87."
+          }
+        ]
+      }
+    },
+    {
+      "scenarioId": "BL-G",
+      "query": "How many orders are pending?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "There are 423 pending orders."
+        },
+        "assertions": [
+          {
+            "text": "The answer states 423."
+          }
+        ]
+      }
+    },
+    {
+      "scenarioId": "AC-1",
+      "query": "How many active customers do we have?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "There are 425 active customers."
+        },
+        "assertions": [
+          {
+            "text": "The answer states 425."
+          }
+        ]
+      }
+    },
+    {
+      "scenarioId": "AC-2",
+      "query": "How many of our customers are not active?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "75 customers are not active."
+        },
+        "assertions": [
+          {
+            "text": "The answer states 75."
+          }
+        ]
+      }
+    },
+    {
+      "scenarioId": "AC-3",
+      "query": "How many active customers live in Texas?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "97 active customers live in Texas."
+        },
+        "assertions": [
+          {
+            "text": "The answer states 97."
+          }
+        ]
+      }
+    },
+    {
+      "scenarioId": "AC-G",
+      "query": "How many customers have never placed an order?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "62 customers have never placed an order."
+        },
+        "assertions": [
+          {
+            "text": "The answer states 62."
+          }
+        ]
+      }
+    },
+    {
+      "scenarioId": "RP-1",
+      "query": "How many repeat customers do we have?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "There are 81 repeat customers."
+        },
+        "assertions": [
+          {
+            "text": "The answer states 81."
+          }
+        ]
+      }
+    },
+    {
+      "scenarioId": "RP-2",
+      "query": "How many orders came from repeat customers?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "Repeat customers account for 172 orders."
+        },
+        "assertions": [
+          {
+            "text": "The answer states 172."
+          }
+        ]
+      }
+    },
+    {
+      "scenarioId": "RP-3",
+      "query": "How many repeat customers live in California?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "11 repeat customers live in California."
+        },
+        "assertions": [
+          {
+            "text": "The answer states 11."
+          }
+        ]
+      }
+    },
+    {
+      "scenarioId": "RP-G",
+      "query": "Which customer has placed the most orders, and how many?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "Harper Johansson has placed the most orders, with 9."
+        },
+        "assertions": [
+          {
+            "text": "The answer states Harper."
+          },
+          {
+            "text": "The answer states Johansson."
+          },
+          {
+            "text": "The answer states 9."
+          }
+        ]
+      }
+    },
+    {
+      "scenarioId": "TP-1",
+      "query": "What is our top product by revenue, and how much revenue did it bring in?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "The top product by revenue is Espresso Machine, with 132,106.91."
+        },
+        "assertions": [
+          {
+            "text": "The answer states Espresso Machine."
+          },
+          {
+            "text": "The answer states 132,106.91."
+          }
+        ]
+      }
+    },
+    {
+      "scenarioId": "TP-2",
+      "query": "What are our top three products by revenue, with the revenue of each?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "The top three products by revenue are Espresso Machine (132,106.91), Digital Camera (124,067.07), Laptop (96,954.67)."
+        },
+        "assertions": [
+          {
+            "text": "The answer states Espresso Machine."
+          },
+          {
+            "text": "The answer states 132,106.91."
+          },
+          {
+            "text": "The answer states Digital Camera."
+          },
+          {
+            "text": "The answer states 124,067.07."
+          },
+          {
+            "text": "The answer states Laptop."
+          },
+          {
+            "text": "The answer states 96,954.67."
+          }
+        ]
+      }
+    },
+    {
+      "scenarioId": "TP-3",
+      "query": "How much revenue did the Espresso Machine bring in?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "Espresso Machine revenue is 132,106.91."
+        },
+        "assertions": [
+          {
+            "text": "The answer states 132,106.91."
+          }
+        ]
+      }
+    },
+    {
+      "scenarioId": "TP-G",
+      "query": "What is the name of the product that appears on the most order lines across all orders?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "Cycling Helmet appears on the most order lines, 106."
+        },
+        "assertions": [
+          {
+            "text": "The answer states Cycling Helmet."
+          },
+          {
+            "text": "The answer states 106."
+          }
+        ]
+      }
+    },
+    {
+      "scenarioId": "ST-1",
+      "query": "What is our revenue in Texas?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "Revenue in Texas is 191,299.23."
+        },
+        "assertions": [
+          {
+            "text": "The answer states 191,299.23."
+          }
+        ]
+      }
+    },
+    {
+      "scenarioId": "ST-2",
+      "query": "What is our revenue in California?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "Revenue in California is 165,748.01."
+        },
+        "assertions": [
+          {
+            "text": "The answer states 165,748.01."
+          }
+        ]
+      }
+    },
+    {
+      "scenarioId": "ST-3",
+      "query": "Which three states bring in the most revenue, and how much does each bring in?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "The top three states by revenue are TX (191,299.23), CA (165,748.01), CO (57,049.33)."
+        },
+        "assertions": [
+          {
+            "text": "The answer states TX."
+          },
+          {
+            "text": "The answer states 191,299.23."
+          },
+          {
+            "text": "The answer states CA."
+          },
+          {
+            "text": "The answer states 165,748.01."
+          },
+          {
+            "text": "The answer states CO."
+          },
+          {
+            "text": "The answer states 57,049.33."
+          }
+        ]
+      }
+    },
+    {
+      "scenarioId": "ST-G",
+      "query": "How many customers live in Texas?",
+      "groundTruth": {
+        "expectedResponse": {
+          "text": "112 customers live in Texas."
+        },
+        "assertions": [
+          {
+            "text": "The answer states 112."
+          }
+        ]
+      }
+    }
+  ]
+}
