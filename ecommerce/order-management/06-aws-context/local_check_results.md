@@ -9,7 +9,7 @@ Scores the query result of the local agent. **Not an AWS Context result.**
 | 01-revenue | 1 / 4 | 3 / 4 | 1 / 1 |
 | 02-open-order-backlog | 2 / 4 | 4 / 4 | 1 / 1 |
 | 03-active-customer | 1 / 4 | 4 / 4 | 1 / 1 |
-| 04-repeat-customer | 1 / 4 | 2 / 4 | 0 / 1 |
+| 04-repeat-customer | 1 / 4 | 3 / 4 | 1 / 1 |
 | 05-top-product-by-revenue | 1 / 4 | 3 / 4 | 0 / 1 |
 | 06-revenue-by-state | 2 / 4 | 4 / 4 | 1 / 1 |
 | 00-all-metrics | 8 / 24 | 19 / 24 | 4 / 6 |
@@ -31,7 +31,7 @@ Scores the query result of the local agent. **Not an AWS Context result.**
 | 04-repeat-customer | RP-1 | ❌ | ✅ |
 | 04-repeat-customer | RP-2 | ❌ | ❌ |
 | 04-repeat-customer | RP-3 | ❌ | ✅ |
-| 04-repeat-customer | RP-G | ✅ | ❌ |
+| 04-repeat-customer | RP-G | ✅ | ✅ |
 | 05-top-product-by-revenue | TP-1 | ❌ | ✅ |
 | 05-top-product-by-revenue | TP-2 | ❌ | ✅ |
 | 05-top-product-by-revenue | TP-3 | ✅ | ✅ |

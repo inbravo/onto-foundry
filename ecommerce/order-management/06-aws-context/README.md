@@ -2,6 +2,8 @@
 
 Shows whether adding business definitions to `agent-context-sample` improves its answers, without breaking answers it already gets right.
 
+For the story in one page, with the before and after AWS traces, open [context-readiness-story.html](context-readiness-story.html) in a browser.
+
 | Folder | Questions | Purpose |
 |---|---|---|
 | `00-all-metrics` | 24 | All definitions together |
@@ -60,12 +62,12 @@ Retrieval instructions are one set per Agent Context, up to 2,048 characters. Th
 | Questions | Before | After |
 |---|---|---|
 | 24 metric questions | 8 | 19 |
-| 15 of AWS's 25 (those answered from tables) | 8 | 10 |
+| 15 of AWS's 25 (those answered from tables) | 8 | 9 |
 
 - **Revenue** counts processed and delivered orders, as `revenue-definition.md` says.
 - **Scoping.** Every definition file except `revenue-definition.md` says to apply a definition only when the question uses its term. The revenue guard question passed without it.
-- **A definition can still leak.** With only the repeat-customer definition, "Which customer has placed the most orders?" counted delivered orders only.
-- One AWS question (what Ivan Hernandez paid) was right before and wrong after: the model added a refund filter.
+- **A definition can still leak.** The first repeat-customer wording made "Which customer has placed the most orders?" count delivered orders only. It now says what an order count includes and asks for names, and its guard holds on its own. In the combined file the query is right but returns the customer ID, so the check still marks it wrong.
+- One AWS question (orders shipped somewhere other than the home address) was right before and wrong after.
 
 Details: [local_check_results.md](local_check_results.md) and [07 results](07-aws-sample-regression/local_check_results.md).
 
@@ -73,6 +75,7 @@ Details: [local_check_results.md](local_check_results.md) and [07 results](07-aw
 
 - AWS's 25 questions mostly state their definition ("revenue from delivered orders"), so expect them to hold steady, not rise. They are the regression set.
 - The definitions and the metric questions were written together. Before claiming an improvement, add a few questions written by someone else.
+- The repeat-customer wording was tuned until its guard passed, so test it with a question it has not seen.
 - The definitions are choices for this demo. A real business must confirm its own.
 
 ## Files
