@@ -1,0 +1,827 @@
+@prefix ctx: <http://ontology-foundry.io/ecommerce/context#> .
+@prefix ec: <http://ontology-foundry.io/ecommerce#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<http://ontology-foundry.io/ecommerce> a owl:Ontology ;
+    rdfs:label "Online Store Ontology" ;
+    rdfs:comment "Business meaning for an online store: orders, products, payments and shipments." .
+
+ec:CancellableOrderShape a sh:NodeShape ;
+    sh:property [ sh:hasValue "pending" ;
+            sh:path ec:orderStatus ] ;
+    sh:targetClass ec:CancellableOrder .
+
+ec:ExchangeableOrderShape a sh:NodeShape ;
+    sh:property [ sh:hasValue "delivered" ;
+            sh:path ec:orderStatus ] ;
+    sh:targetClass ec:ExchangeableOrder .
+
+ec:NetRevenue a skos:Concept ;
+    ec:computedFrom ec:paymentAmount,
+        ec:transactionType ;
+    skos:altLabel "Revenue" ;
+    skos:definition "Money kept: the amounts of payment transactions minus the amounts of refund transactions. Amounts are stored as positive numbers for both." ;
+    skos:prefLabel "Net revenue" .
+
+ec:OrderShape a sh:NodeShape ;
+    sh:property [ sh:in ( "pending" "processed" "delivered" "cancelled" ) ;
+            sh:path ec:orderStatus ] ;
+    sh:targetClass ec:Order .
+
+ec:OrderValue a skos:Concept ;
+    ec:computedFrom ec:pricePaid ;
+    skos:definition "The sum of the price paid on the lines of an order or a set of orders. It is not the current list price." ;
+    skos:prefLabel "Order value" .
+
+ec:PaymentMethodShape a sh:NodeShape ;
+    sh:property [ sh:in ( "credit_card" "paypal" "gift_card" ) ;
+            sh:path ec:paymentSource ] ;
+    sh:targetClass ec:PaymentMethod .
+
+ec:PaymentShape a sh:NodeShape ;
+    sh:property [ sh:in ( "payment" "refund" ) ;
+            sh:path ec:transactionType ] ;
+    sh:targetClass ec:Payment .
+
+ec:ShippedOrderShape a sh:NodeShape ;
+    sh:property [ sh:minCount 1 ;
+            sh:path [ sh:inversePath ec:shipmentOfOrder ] ] ;
+    sh:targetClass ec:ShippedOrder .
+
+ec:UnavailableVariantShape a sh:NodeShape ;
+    sh:property [ sh:hasValue false ;
+            sh:path ec:isAvailable ] ;
+    sh:targetClass ec:UnavailableVariant .
+
+ec:UnitsSold a skos:Concept ;
+    ec:computedFrom ec:lineNumber ;
+    skos:definition "The number of order item lines. Count only lines of the orders the question asks about." ;
+    skos:prefLabel "Units sold" .
+
+ec:computedFrom a owl:AnnotationProperty ;
+    rdfs:label "computed from" .
+
+ctx:customers a ctx:Table ;
+    rdfs:label "customers" ;
+    ctx:hasColumn ctx:customers.address1,
+        ctx:customers.address2,
+        ctx:customers.city,
+        ctx:customers.country,
+        ctx:customers.email,
+        ctx:customers.first_name,
+        ctx:customers.last_name,
+        ctx:customers.state,
+        ctx:customers.user_id,
+        ctx:customers.zip ;
+    ctx:mappedTo ec:Customer ;
+    rdfs:comment "Store accounts with contact details and home address." .
+
+ctx:order_items a ctx:Table ;
+    rdfs:label "order_items" ;
+    ctx:hasColumn ctx:order_items.item_id,
+        ctx:order_items.line_number,
+        ctx:order_items.order_id,
+        ctx:order_items.price,
+        ctx:order_items.product_id ;
+    ctx:mappedTo ec:OrderItem ;
+    rdfs:comment "The variants in each order and the price paid." .
+
+ctx:orders a ctx:Table ;
+    rdfs:label "orders" ;
+    ctx:hasColumn ctx:orders.order_id,
+        ctx:orders.ship_address1,
+        ctx:orders.ship_address2,
+        ctx:orders.ship_city,
+        ctx:orders.ship_country,
+        ctx:orders.ship_state,
+        ctx:orders.ship_zip,
+        ctx:orders.status,
+        ctx:orders.user_id ;
+    ctx:mappedTo ec:Order ;
+    rdfs:comment "Customer orders with status and shipping address." .
+
+ctx:payment_methods a ctx:Table ;
+    rdfs:label "payment_methods" ;
+    ctx:hasColumn ctx:payment_methods.brand,
+        ctx:payment_methods.gift_card_balance,
+        ctx:payment_methods.last_four,
+        ctx:payment_methods.payment_method_id,
+        ctx:payment_methods.source,
+        ctx:payment_methods.user_id ;
+    ctx:mappedTo ec:PaymentMethod ;
+    rdfs:comment "Payment methods saved on each store account." .
+
+ctx:payments a ctx:Table ;
+    rdfs:label "payments" ;
+    ctx:hasColumn ctx:payments.amount,
+        ctx:payments.order_id,
+        ctx:payments.payment_method_id,
+        ctx:payments.payment_number,
+        ctx:payments.transaction_type ;
+    ctx:mappedTo ec:Payment ;
+    rdfs:comment "Charges and refunds on each order." .
+
+ctx:product_variants a ctx:Table ;
+    rdfs:label "product_variants" ;
+    ctx:hasColumn ctx:product_variants.available,
+        ctx:product_variants.item_id,
+        ctx:product_variants.price,
+        ctx:product_variants.product_id ;
+    ctx:mappedTo ec:ProductVariant ;
+    rdfs:comment "Purchasable variants of each product, with price." .
+
+ctx:products a ctx:Table ;
+    rdfs:label "products" ;
+    ctx:hasColumn ctx:products.name,
+        ctx:products.product_id ;
+    ctx:mappedTo ec:Product ;
+    rdfs:comment "The store's product types." .
+
+ctx:shipments a ctx:Table ;
+    rdfs:label "shipments" ;
+    ctx:hasColumn ctx:shipments.order_id,
+        ctx:shipments.tracking_id ;
+    ctx:mappedTo ec:Shipment ;
+    rdfs:comment "Tracking numbers of shipped orders." .
+
+ctx:variant_options a ctx:Table ;
+    rdfs:label "variant_options" ;
+    ctx:hasColumn ctx:variant_options.item_id,
+        ctx:variant_options.option_name,
+        ctx:variant_options.option_value ;
+    ctx:mappedTo ec:VariantOption ;
+    rdfs:comment "The option values that define each variant." .
+
+ec:CancellableOrder a owl:Class ;
+    rdfs:label "Cancellable order" ;
+    rdfs:subClassOf ec:Order ;
+    skos:definition "An order that can still be cancelled. Only pending orders can be cancelled." .
+
+ec:ExchangeableOrder a owl:Class ;
+    rdfs:label "Exchangeable order" ;
+    rdfs:subClassOf ec:Order ;
+    skos:altLabel "Returnable order" ;
+    skos:definition "An order whose items can be returned or exchanged. Only delivered orders qualify." .
+
+ec:ShippedOrder a owl:Class ;
+    rdfs:label "Shipped order" ;
+    rdfs:subClassOf ec:Order ;
+    skos:definition "An order that has at least one tracking number, whatever its current status." .
+
+ec:UnavailableVariant a owl:Class ;
+    rdfs:label "Unavailable variant" ;
+    rdfs:subClassOf ec:ProductVariant ;
+    skos:altLabel "Out of stock variant" ;
+    skos:definition "A product variant that cannot currently be bought." .
+
+ec:cardBrand a owl:DatatypeProperty ;
+    rdfs:label "card brand" ;
+    rdfs:domain ec:PaymentMethod ;
+    rdfs:range xsd:string .
+
+ec:currentPrice a owl:DatatypeProperty ;
+    rdfs:label "current price" ;
+    rdfs:domain ec:ProductVariant ;
+    rdfs:range xsd:decimal ;
+    skos:definition "The list price of the variant today. It can differ from the price paid on an order." .
+
+ec:customerId a owl:DatatypeProperty ;
+    rdfs:label "customer id" ;
+    rdfs:domain ec:Customer ;
+    rdfs:range xsd:string .
+
+ec:email a owl:DatatypeProperty ;
+    rdfs:label "email" ;
+    rdfs:domain ec:Customer ;
+    rdfs:range xsd:string .
+
+ec:firstName a owl:DatatypeProperty ;
+    rdfs:label "first name" ;
+    rdfs:domain ec:Customer ;
+    rdfs:range xsd:string .
+
+ec:forProduct a owl:ObjectProperty ;
+    rdfs:label "for product" ;
+    rdfs:domain ec:OrderItem ;
+    rdfs:range ec:Product .
+
+ec:forVariant a owl:ObjectProperty ;
+    rdfs:label "for variant" ;
+    rdfs:domain ec:OrderItem ;
+    rdfs:range ec:ProductVariant .
+
+ec:giftCardBalance a owl:DatatypeProperty ;
+    rdfs:label "gift card balance" ;
+    rdfs:domain ec:PaymentMethod ;
+    rdfs:range xsd:decimal ;
+    skos:definition "Money left on a gift card." .
+
+ec:homeCity a owl:DatatypeProperty ;
+    rdfs:label "home city" ;
+    rdfs:domain ec:Customer ;
+    rdfs:range xsd:string .
+
+ec:homeCountry a owl:DatatypeProperty ;
+    rdfs:label "home country" ;
+    rdfs:domain ec:Customer ;
+    rdfs:range xsd:string .
+
+ec:homeState a owl:DatatypeProperty ;
+    rdfs:label "home state" ;
+    rdfs:domain ec:Customer ;
+    rdfs:range xsd:string ;
+    skos:definition "State where the customer lives, not where an order is shipped." .
+
+ec:homeStreet1 a owl:DatatypeProperty ;
+    rdfs:label "home street" ;
+    rdfs:domain ec:Customer ;
+    rdfs:range xsd:string .
+
+ec:homeStreet2 a owl:DatatypeProperty ;
+    rdfs:label "home street, second line" ;
+    rdfs:domain ec:Customer ;
+    rdfs:range xsd:string .
+
+ec:homeZip a owl:DatatypeProperty ;
+    rdfs:label "home zip" ;
+    rdfs:domain ec:Customer ;
+    rdfs:range xsd:string .
+
+ec:inOrder a owl:ObjectProperty ;
+    rdfs:label "in order" ;
+    rdfs:domain ec:OrderItem ;
+    rdfs:range ec:Order .
+
+ec:lastFourDigits a owl:DatatypeProperty ;
+    rdfs:label "last four digits" ;
+    rdfs:domain ec:PaymentMethod ;
+    rdfs:range xsd:string .
+
+ec:lastName a owl:DatatypeProperty ;
+    rdfs:label "last name" ;
+    rdfs:domain ec:Customer ;
+    rdfs:range xsd:string .
+
+ec:optionName a owl:DatatypeProperty ;
+    rdfs:label "option name" ;
+    rdfs:domain ec:VariantOption ;
+    rdfs:range xsd:string .
+
+ec:optionOfVariant a owl:ObjectProperty ;
+    rdfs:label "option of variant" ;
+    rdfs:domain ec:VariantOption ;
+    rdfs:range ec:ProductVariant .
+
+ec:optionValue a owl:DatatypeProperty ;
+    rdfs:label "option value" ;
+    rdfs:domain ec:VariantOption ;
+    rdfs:range xsd:string .
+
+ec:orderId a owl:DatatypeProperty ;
+    rdfs:label "order id" ;
+    rdfs:domain ec:Order ;
+    rdfs:range xsd:string .
+
+ec:paidWith a owl:ObjectProperty ;
+    rdfs:label "paid with" ;
+    rdfs:domain ec:Payment ;
+    rdfs:range ec:PaymentMethod .
+
+ec:paymentForOrder a owl:ObjectProperty ;
+    rdfs:label "payment for order" ;
+    rdfs:domain ec:Payment ;
+    rdfs:range ec:Order .
+
+ec:paymentMethodId a owl:DatatypeProperty ;
+    rdfs:label "payment method id" ;
+    rdfs:domain ec:PaymentMethod ;
+    rdfs:range xsd:string .
+
+ec:paymentNumber a owl:DatatypeProperty ;
+    rdfs:label "payment number" ;
+    rdfs:domain ec:Payment ;
+    rdfs:range xsd:integer .
+
+ec:placedBy a owl:ObjectProperty ;
+    rdfs:label "placed by" ;
+    rdfs:domain ec:Order ;
+    rdfs:range ec:Customer .
+
+ec:productId a owl:DatatypeProperty ;
+    rdfs:label "product id" ;
+    rdfs:domain ec:Product ;
+    rdfs:range xsd:string .
+
+ec:productName a owl:DatatypeProperty ;
+    rdfs:label "product name" ;
+    rdfs:domain ec:Product ;
+    rdfs:range xsd:string .
+
+ec:savedBy a owl:ObjectProperty ;
+    rdfs:label "saved by" ;
+    rdfs:domain ec:PaymentMethod ;
+    rdfs:range ec:Customer .
+
+ec:shipCity a owl:DatatypeProperty ;
+    rdfs:label "shipping city" ;
+    rdfs:domain ec:Order ;
+    rdfs:range xsd:string .
+
+ec:shipCountry a owl:DatatypeProperty ;
+    rdfs:label "shipping country" ;
+    rdfs:domain ec:Order ;
+    rdfs:range xsd:string .
+
+ec:shipState a owl:DatatypeProperty ;
+    rdfs:label "shipping state" ;
+    rdfs:domain ec:Order ;
+    rdfs:range xsd:string ;
+    skos:definition "State the order is sent to." .
+
+ec:shipStreet1 a owl:DatatypeProperty ;
+    rdfs:label "shipping street" ;
+    rdfs:domain ec:Order ;
+    rdfs:range xsd:string .
+
+ec:shipStreet2 a owl:DatatypeProperty ;
+    rdfs:label "shipping street, second line" ;
+    rdfs:domain ec:Order ;
+    rdfs:range xsd:string .
+
+ec:shipZip a owl:DatatypeProperty ;
+    rdfs:label "shipping zip" ;
+    rdfs:domain ec:Order ;
+    rdfs:range xsd:string .
+
+ec:trackingNumber a owl:DatatypeProperty ;
+    rdfs:label "tracking number" ;
+    rdfs:domain ec:Shipment ;
+    rdfs:range xsd:string .
+
+ec:variantId a owl:DatatypeProperty ;
+    rdfs:label "variant id" ;
+    rdfs:domain ec:ProductVariant ;
+    rdfs:range xsd:string .
+
+ec:variantOf a owl:ObjectProperty ;
+    rdfs:label "variant of" ;
+    rdfs:domain ec:ProductVariant ;
+    rdfs:range ec:Product .
+
+ctx:customers.address1 a ctx:Column ;
+    rdfs:label "address1" ;
+    ctx:dataType "VARCHAR" ;
+    ctx:mappedTo ec:homeStreet1 ;
+    ctx:position 4 .
+
+ctx:customers.address2 a ctx:Column ;
+    rdfs:label "address2" ;
+    ctx:dataType "VARCHAR" ;
+    ctx:mappedTo ec:homeStreet2 ;
+    ctx:position 5 .
+
+ctx:customers.city a ctx:Column ;
+    rdfs:label "city" ;
+    ctx:dataType "VARCHAR" ;
+    ctx:mappedTo ec:homeCity ;
+    ctx:position 6 .
+
+ctx:customers.country a ctx:Column ;
+    rdfs:label "country" ;
+    ctx:dataType "VARCHAR" ;
+    ctx:mappedTo ec:homeCountry ;
+    ctx:position 9 .
+
+ctx:customers.email a ctx:Column ;
+    rdfs:label "email" ;
+    ctx:dataType "VARCHAR" ;
+    ctx:mappedTo ec:email ;
+    ctx:position 3 .
+
+ctx:customers.first_name a ctx:Column ;
+    rdfs:label "first_name" ;
+    ctx:dataType "VARCHAR" ;
+    ctx:mappedTo ec:firstName ;
+    ctx:position 1 .
+
+ctx:customers.last_name a ctx:Column ;
+    rdfs:label "last_name" ;
+    ctx:dataType "VARCHAR" ;
+    ctx:mappedTo ec:lastName ;
+    ctx:position 2 .
+
+ctx:customers.state a ctx:Column ;
+    rdfs:label "state" ;
+    ctx:dataType "VARCHAR" ;
+    ctx:mappedTo ec:homeState ;
+    ctx:position 7 .
+
+ctx:customers.zip a ctx:Column ;
+    rdfs:label "zip" ;
+    ctx:dataType "VARCHAR" ;
+    ctx:mappedTo ec:homeZip ;
+    ctx:position 8 .
+
+ctx:order_items.item_id a ctx:Column ;
+    rdfs:label "item_id" ;
+    ctx:dataType "VARCHAR" ;
+    ctx:joinsTo ctx:product_variants.item_id ;
+    ctx:mappedTo ec:forVariant ;
+    ctx:position 2 .
+
+ctx:order_items.line_number a ctx:Column ;
+    rdfs:label "line_number" ;
+    ctx:dataType "BIGINT" ;
+    ctx:mappedTo ec:lineNumber ;
+    ctx:position 1 .
+
+ctx:order_items.order_id a ctx:Column ;
+    rdfs:label "order_id" ;
+    ctx:dataType "VARCHAR" ;
+    ctx:joinsTo ctx:orders.order_id ;
+    ctx:mappedTo ec:inOrder ;
+    ctx:position 0 .
+
+ctx:order_items.price a ctx:Column ;
+    rdfs:label "price" ;
+    ctx:dataType "DOUBLE" ;
+    ctx:mappedTo ec:pricePaid ;
+    ctx:position 4 .
+
+ctx:order_items.product_id a ctx:Column ;
+    rdfs:label "product_id" ;
+    ctx:dataType "VARCHAR" ;
+    ctx:joinsTo ctx:products.product_id ;
+    ctx:mappedTo ec:forProduct ;
+    ctx:position 3 .
+
+ctx:orders.ship_address1 a ctx:Column ;
+    rdfs:label "ship_address1" ;
+    ctx:dataType "VARCHAR" ;
+    ctx:mappedTo ec:shipStreet1 ;
+    ctx:position 3 .
+
+ctx:orders.ship_address2 a ctx:Column ;
+    rdfs:label "ship_address2" ;
+    ctx:dataType "VARCHAR" ;
+    ctx:mappedTo ec:shipStreet2 ;
+    ctx:position 4 .
+
+ctx:orders.ship_city a ctx:Column ;
+    rdfs:label "ship_city" ;
+    ctx:dataType "VARCHAR" ;
+    ctx:mappedTo ec:shipCity ;
+    ctx:position 5 .
+
+ctx:orders.ship_country a ctx:Column ;
+    rdfs:label "ship_country" ;
+    ctx:dataType "VARCHAR" ;
+    ctx:mappedTo ec:shipCountry ;
+    ctx:position 8 .
+
+ctx:orders.ship_state a ctx:Column ;
+    rdfs:label "ship_state" ;
+    ctx:dataType "VARCHAR" ;
+    ctx:mappedTo ec:shipState ;
+    ctx:position 6 .
+
+ctx:orders.ship_zip a ctx:Column ;
+    rdfs:label "ship_zip" ;
+    ctx:dataType "VARCHAR" ;
+    ctx:mappedTo ec:shipZip ;
+    ctx:position 7 .
+
+ctx:orders.status a ctx:Column ;
+    rdfs:label "status" ;
+    ctx:dataType "VARCHAR" ;
+    ctx:mappedTo ec:orderStatus ;
+    ctx:observedValue "cancelled",
+        "delivered",
+        "pending",
+        "processed" ;
+    ctx:position 2 .
+
+ctx:orders.user_id a ctx:Column ;
+    rdfs:label "user_id" ;
+    ctx:dataType "VARCHAR" ;
+    ctx:joinsTo ctx:customers.user_id ;
+    ctx:mappedTo ec:placedBy ;
+    ctx:position 1 .
+
+ctx:payment_methods.brand a ctx:Column ;
+    rdfs:label "brand" ;
+    ctx:dataType "VARCHAR" ;
+    ctx:mappedTo ec:cardBrand ;
+    ctx:position 3 .
+
+ctx:payment_methods.gift_card_balance a ctx:Column ;
+    rdfs:label "gift_card_balance" ;
+    ctx:dataType "DOUBLE" ;
+    ctx:mappedTo ec:giftCardBalance ;
+    ctx:position 5 .
+
+ctx:payment_methods.last_four a ctx:Column ;
+    rdfs:label "last_four" ;
+    ctx:dataType "VARCHAR" ;
+    ctx:mappedTo ec:lastFourDigits ;
+    ctx:position 4 .
+
+ctx:payment_methods.source a ctx:Column ;
+    rdfs:label "source" ;
+    ctx:dataType "VARCHAR" ;
+    ctx:mappedTo ec:paymentSource ;
+    ctx:observedValue "credit_card",
+        "gift_card",
+        "paypal" ;
+    ctx:position 2 .
+
+ctx:payment_methods.user_id a ctx:Column ;
+    rdfs:label "user_id" ;
+    ctx:dataType "VARCHAR" ;
+    ctx:joinsTo ctx:customers.user_id ;
+    ctx:mappedTo ec:savedBy ;
+    ctx:position 1 .
+
+ctx:payments.amount a ctx:Column ;
+    rdfs:label "amount" ;
+    ctx:dataType "DOUBLE" ;
+    ctx:mappedTo ec:paymentAmount ;
+    ctx:position 3 .
+
+ctx:payments.order_id a ctx:Column ;
+    rdfs:label "order_id" ;
+    ctx:dataType "VARCHAR" ;
+    ctx:joinsTo ctx:orders.order_id ;
+    ctx:mappedTo ec:paymentForOrder ;
+    ctx:position 0 .
+
+ctx:payments.payment_method_id a ctx:Column ;
+    rdfs:label "payment_method_id" ;
+    ctx:dataType "VARCHAR" ;
+    ctx:joinsTo ctx:payment_methods.payment_method_id ;
+    ctx:mappedTo ec:paidWith ;
+    ctx:position 4 .
+
+ctx:payments.payment_number a ctx:Column ;
+    rdfs:label "payment_number" ;
+    ctx:dataType "BIGINT" ;
+    ctx:mappedTo ec:paymentNumber ;
+    ctx:position 1 .
+
+ctx:payments.transaction_type a ctx:Column ;
+    rdfs:label "transaction_type" ;
+    ctx:dataType "VARCHAR" ;
+    ctx:mappedTo ec:transactionType ;
+    ctx:observedValue "payment",
+        "refund" ;
+    ctx:position 2 .
+
+ctx:product_variants.available a ctx:Column ;
+    rdfs:label "available" ;
+    ctx:dataType "BOOLEAN" ;
+    ctx:mappedTo ec:isAvailable ;
+    ctx:position 3 .
+
+ctx:product_variants.price a ctx:Column ;
+    rdfs:label "price" ;
+    ctx:dataType "DOUBLE" ;
+    ctx:mappedTo ec:currentPrice ;
+    ctx:position 2 .
+
+ctx:product_variants.product_id a ctx:Column ;
+    rdfs:label "product_id" ;
+    ctx:dataType "VARCHAR" ;
+    ctx:joinsTo ctx:products.product_id ;
+    ctx:mappedTo ec:variantOf ;
+    ctx:position 1 .
+
+ctx:products.name a ctx:Column ;
+    rdfs:label "name" ;
+    ctx:dataType "VARCHAR" ;
+    ctx:mappedTo ec:productName ;
+    ctx:position 1 .
+
+ctx:shipments.order_id a ctx:Column ;
+    rdfs:label "order_id" ;
+    ctx:dataType "VARCHAR" ;
+    ctx:joinsTo ctx:orders.order_id ;
+    ctx:mappedTo ec:shipmentOfOrder ;
+    ctx:position 1 .
+
+ctx:shipments.tracking_id a ctx:Column ;
+    rdfs:label "tracking_id" ;
+    ctx:dataType "VARCHAR" ;
+    ctx:mappedTo ec:trackingNumber ;
+    ctx:position 0 .
+
+ctx:variant_options.item_id a ctx:Column ;
+    rdfs:label "item_id" ;
+    ctx:dataType "VARCHAR" ;
+    ctx:joinsTo ctx:product_variants.item_id ;
+    ctx:mappedTo ec:optionOfVariant ;
+    ctx:position 0 .
+
+ctx:variant_options.option_name a ctx:Column ;
+    rdfs:label "option_name" ;
+    ctx:dataType "VARCHAR" ;
+    ctx:mappedTo ec:optionName ;
+    ctx:observedValue "RAM",
+        "armrest",
+        "backlight",
+        "backrest height",
+        "bagged/bagless",
+        "band material",
+        "battery life",
+        "battery type",
+        "brand",
+        "brightness",
+        "capacity",
+        "color",
+        "color temperature",
+        "compartment",
+        "compatibility",
+        "connectivity",
+        "cover type",
+        "deck material",
+        "design",
+        "dial color",
+        "diameter",
+        "difficulty level",
+        "display",
+        "features",
+        "field of view",
+        "filter type",
+        "frame color",
+        "frame material",
+        "frame size",
+        "gender",
+        "height",
+        "kit size",
+        "length",
+        "lens color",
+        "lens type",
+        "material",
+        "output",
+        "piece count",
+        "pieces",
+        "power source",
+        "pressure",
+        "processor",
+        "ram",
+        "resolution",
+        "room size",
+        "scent family",
+        "screen size",
+        "sensor type",
+        "set type",
+        "size",
+        "skin tone",
+        "sole",
+        "speed settings",
+        "storage",
+        "stovetop compatibility",
+        "strap material",
+        "style",
+        "switch type",
+        "theme",
+        "thickness",
+        "tilt mechanism",
+        "type",
+        "ventilation",
+        "water resistance",
+        "waterproof",
+        "weight range",
+        "zipper",
+        "zoom" ;
+    ctx:position 1 .
+
+ctx:variant_options.option_value a ctx:Column ;
+    rdfs:label "option_value" ;
+    ctx:dataType "VARCHAR" ;
+    ctx:mappedTo ec:optionValue ;
+    ctx:position 2 .
+
+ec:isAvailable a owl:DatatypeProperty ;
+    rdfs:label "is available" ;
+    rdfs:domain ec:ProductVariant ;
+    rdfs:range xsd:boolean .
+
+ec:lineNumber a owl:DatatypeProperty ;
+    rdfs:label "line number" ;
+    rdfs:domain ec:OrderItem ;
+    rdfs:range xsd:integer .
+
+ec:paymentAmount a owl:DatatypeProperty ;
+    rdfs:label "payment amount" ;
+    rdfs:domain ec:Payment ;
+    rdfs:range xsd:decimal ;
+    skos:definition "Positive for both payments and refunds; the transaction type gives the direction." .
+
+ec:paymentSource a owl:DatatypeProperty ;
+    rdfs:label "payment source" ;
+    rdfs:domain ec:PaymentMethod ;
+    rdfs:range xsd:string ;
+    skos:definition "Kind of payment method: credit_card, paypal or gift_card." .
+
+ec:pricePaid a owl:DatatypeProperty ;
+    rdfs:label "price paid" ;
+    rdfs:domain ec:OrderItem ;
+    rdfs:range xsd:decimal ;
+    skos:definition "What the customer paid for this line. Use it for order value." .
+
+ec:shipmentOfOrder a owl:ObjectProperty ;
+    rdfs:label "shipment of order" ;
+    rdfs:domain ec:Shipment ;
+    rdfs:range ec:Order .
+
+ctx:payment_methods.payment_method_id a ctx:Column ;
+    rdfs:label "payment_method_id" ;
+    ctx:dataType "VARCHAR" ;
+    ctx:mappedTo ec:paymentMethodId ;
+    ctx:position 0 .
+
+ec:Shipment a owl:Class ;
+    rdfs:label "Shipment" ;
+    skos:definition "A tracking number issued for an order." .
+
+ec:transactionType a owl:DatatypeProperty ;
+    rdfs:label "transaction type" ;
+    rdfs:domain ec:Payment ;
+    rdfs:range xsd:string ;
+    skos:definition "payment (money from the customer) or refund (money back to them)." .
+
+ctx:customers.user_id a ctx:Column ;
+    rdfs:label "user_id" ;
+    ctx:dataType "VARCHAR" ;
+    ctx:mappedTo ec:customerId ;
+    ctx:position 0 .
+
+ctx:product_variants.item_id a ctx:Column ;
+    rdfs:label "item_id" ;
+    ctx:dataType "VARCHAR" ;
+    ctx:mappedTo ec:variantId ;
+    ctx:position 0 .
+
+ctx:products.product_id a ctx:Column ;
+    rdfs:label "product_id" ;
+    ctx:dataType "VARCHAR" ;
+    ctx:mappedTo ec:productId ;
+    ctx:position 0 .
+
+ec:VariantOption a owl:Class ;
+    rdfs:label "Variant option" ;
+    skos:altLabel "Product option" ;
+    skos:definition "One option of a variant, such as color or size. Each option is a separate row." .
+
+ec:orderStatus a owl:DatatypeProperty ;
+    rdfs:label "order status" ;
+    rdfs:domain ec:Order ;
+    rdfs:range xsd:string ;
+    skos:definition "Where the order is now: pending, processed, delivered or cancelled." .
+
+ctx:orders.order_id a ctx:Column ;
+    rdfs:label "order_id" ;
+    ctx:dataType "VARCHAR" ;
+    ctx:mappedTo ec:orderId ;
+    ctx:position 0 .
+
+ec:Product a owl:Class ;
+    rdfs:label "Product" ;
+    skos:altLabel "Product type" ;
+    skos:definition "A type of product the store sells, such as a T-Shirt or a Laptop." .
+
+ec:OrderItem a owl:Class ;
+    rdfs:label "Order item" ;
+    skos:altLabel "Order line" ;
+    skos:definition "One unit of one product variant in an order, with the price paid. There is no quantity column: two units are two lines." .
+
+ec:Payment a owl:Class ;
+    rdfs:label "Payment" ;
+    skos:altLabel "Transaction" ;
+    skos:definition "Money moved for an order: either a payment from the customer or a refund to them." .
+
+ec:ProductVariant a owl:Class ;
+    rdfs:label "Product variant" ;
+    skos:altLabel "Item",
+        "Variant" ;
+    skos:definition "A purchasable version of a product, defined by its option values." .
+
+ec:PaymentMethod a owl:Class ;
+    rdfs:label "Payment method" ;
+    skos:definition "A credit card, PayPal account or gift card saved on a store account." .
+
+ec:Customer a owl:Class ;
+    rdfs:label "Customer" ;
+    skos:altLabel "Store account",
+        "User" ;
+    skos:definition "A store account with contact details and a home address." .
+
+ec:Order a owl:Class ;
+    rdfs:label "Order" ;
+    skos:definition "A customer order with one status and one shipping address." .
+

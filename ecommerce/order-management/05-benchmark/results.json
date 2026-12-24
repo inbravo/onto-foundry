@@ -1,0 +1,558 @@
+{
+  "model": "qwen2.5",
+  "results": {
+    "schema": {
+      "Q01": {
+        "correct": true,
+        "sql": "SELECT count(*) FROM customers",
+        "rows": [
+          [
+            500
+          ]
+        ],
+        "answer": "The store has 500 customers.",
+        "tokens": 1845,
+        "seconds": 1.83,
+        "tool_calls": 1
+      },
+      "Q02": {
+        "correct": true,
+        "sql": "SELECT status, COUNT(*) AS order_count FROM orders GROUP BY status;",
+        "rows": [
+          [
+            "delivered",
+            373
+          ],
+          [
+            "processed",
+            102
+          ],
+          [
+            "pending",
+            423
+          ],
+          [
+            "cancelled",
+            102
+          ]
+        ],
+        "answer": "There are 373 delivered orders, 102 processed orders, 423 pending orders, and 102 cancelled orders.",
+        "tokens": 1916,
+        "seconds": 3.44,
+        "tool_calls": 1
+      },
+      "Q03": {
+        "correct": true,
+        "sql": "SELECT count(*) FROM products",
+        "rows": [
+          [
+            50
+          ]
+        ],
+        "answer": "The store sells 50 products.",
+        "tokens": 1843,
+        "seconds": 1.71,
+        "tool_calls": 1
+      },
+      "Q04": {
+        "correct": false,
+        "sql": "SELECT c.first_name, c.last_name, COUNT(*) AS order_count FROM orders o JOIN customers c ON o.user_id = c.user_id GROUP BY c.first_name, c.last_name ORDER BY order_count DESC LIMIT 1;",
+        "rows": [
+          [
+            "Ava",
+            "Nguyen",
+            16
+          ]
+        ],
+        "answer": "The customer with the most orders is Ava Nguyen, who has placed 16 orders.",
+        "tokens": 3199,
+        "seconds": 7.29,
+        "tool_calls": 2
+      },
+      "Q05": {
+        "correct": true,
+        "sql": "SELECT COUNT(*) FROM customers WHERE user_id NOT IN (SELECT user_id FROM orders)",
+        "rows": [
+          [
+            62
+          ]
+        ],
+        "answer": "62 customers have never placed an order.",
+        "tokens": 1870,
+        "seconds": 2.55,
+        "tool_calls": 1
+      },
+      "Q06": {
+        "correct": false,
+        "sql": "SELECT COUNT(*) FROM orders WHERE status = 'cancelled';",
+        "rows": [
+          [
+            102
+          ]
+        ],
+        "answer": "There are 102 cancellable orders.",
+        "tokens": 1856,
+        "seconds": 2.24,
+        "tool_calls": 1
+      },
+      "Q07": {
+        "correct": false,
+        "sql": "SELECT SUM(order_items.price) AS total_value FROM order_items JOIN orders ON order_items.order_id = orders.order_id WHERE orders.status = 'cancelled'",
+        "rows": [
+          [
+            174087.68999999983
+          ]
+        ],
+        "answer": "The total value of the cancellable orders is $174,087.69.",
+        "tokens": 1928,
+        "seconds": 3.75,
+        "tool_calls": 1
+      },
+      "Q08": {
+        "correct": false,
+        "sql": "SELECT COUNT(*) FROM orders WHERE status = 'processed' AND order_id IN (SELECT order_id FROM payments WHERE transaction_type = 'refund')",
+        "rows": [
+          [
+            0
+          ]
+        ],
+        "answer": "There are 0 orders that are exchangeable.",
+        "tokens": 1888,
+        "seconds": 3.02,
+        "tool_calls": 1
+      },
+      "Q09": {
+        "correct": false,
+        "sql": "SELECT COUNT(*) FROM orders WHERE status = 'delivered' AND order_id IN (SELECT order_id FROM shipments)",
+        "rows": [
+          [
+            373
+          ]
+        ],
+        "answer": "There are 373 shipped orders.",
+        "tokens": 1879,
+        "seconds": 2.73,
+        "tool_calls": 1
+      },
+      "Q10": {
+        "correct": true,
+        "sql": "SELECT SUM(order_items.price) AS total_order_value FROM order_items JOIN orders ON order_items.order_id = orders.order_id WHERE orders.status = 'delivered'",
+        "rows": [
+          [
+            626551.8300000001
+          ]
+        ],
+        "answer": "The total order value of delivered orders is $62,655.18.",
+        "tokens": 1927,
+        "seconds": 3.74,
+        "tool_calls": 1
+      },
+      "Q11": {
+        "correct": true,
+        "sql": "SELECT SUM(CASE WHEN transaction_type = 'payment' THEN amount ELSE -amount END) AS net_revenue FROM payments",
+        "rows": [
+          [
+            1502733.37
+          ]
+        ],
+        "answer": "The store's net revenue is $1,502,733.37.",
+        "tokens": 1901,
+        "seconds": 3.28,
+        "tool_calls": 1
+      },
+      "Q12": {
+        "correct": true,
+        "sql": "SELECT SUM(amount) AS total_refunded FROM payments WHERE transaction_type = 'refund';",
+        "rows": [
+          [
+            174087.69
+          ]
+        ],
+        "answer": "The total amount of money refunded is $174,087.69.",
+        "tokens": 1977,
+        "seconds": 4.89,
+        "tool_calls": 2
+      },
+      "Q13": {
+        "correct": false,
+        "sql": "SELECT COUNT(*) FROM payment_methods WHERE source = 'paypal'",
+        "rows": [
+          [
+            222
+          ]
+        ],
+        "answer": "222 orders were paid for with PayPal.",
+        "tokens": 1862,
+        "seconds": 2.32,
+        "tool_calls": 1
+      },
+      "Q14": {
+        "correct": true,
+        "sql": "SELECT SUM(gift_card_balance) AS total_gift_card_balance FROM payment_methods WHERE source = 'gift_card'",
+        "rows": [
+          [
+            12348.0
+          ]
+        ],
+        "answer": "The total balance left on gift cards is $12,348.00.",
+        "tokens": 1897,
+        "seconds": 3.34,
+        "tool_calls": 1
+      },
+      "Q15": {
+        "correct": true,
+        "sql": "SELECT COUNT(*) FROM product_variants WHERE available = FALSE",
+        "rows": [
+          [
+            212
+          ]
+        ],
+        "answer": "There are 212 product variants that are out of stock.",
+        "tokens": 1864,
+        "seconds": 2.47,
+        "tool_calls": 1
+      },
+      "Q16": {
+        "correct": false,
+        "sql": "",
+        "rows": [],
+        "answer": "Stopped: too many tool calls without a final answer.",
+        "tokens": 8095,
+        "seconds": 30.73,
+        "tool_calls": 6
+      },
+      "Q17": {
+        "correct": false,
+        "sql": "SELECT SUM(order_items.price) AS order_value FROM order_items JOIN orders ON order_items.order_id = orders.order_id WHERE orders.order_id = 'W5838674'",
+        "rows": [
+          [
+            null
+          ]
+        ],
+        "answer": "The order value of order #W5838674 is null.",
+        "tokens": 1935,
+        "seconds": 3.85,
+        "tool_calls": 1
+      },
+      "Q18": {
+        "correct": false,
+        "sql": "SELECT AVG(price) AS average_order_value FROM orders JOIN order_items ON orders.order_id = order_items.order_id",
+        "rows": [
+          [
+            563.0695298858287
+          ]
+        ],
+        "answer": "The average order value is $563.07.",
+        "tokens": 1918,
+        "seconds": 3.93,
+        "tool_calls": 1
+      },
+      "Q19": {
+        "correct": true,
+        "sql": "SELECT ship_state, COUNT(*) AS order_count FROM orders WHERE status = 'delivered' GROUP BY ship_state ORDER BY order_count DESC LIMIT 1;",
+        "rows": [
+          [
+            "TX",
+            98
+          ]
+        ],
+        "answer": "The state with the most orders shipped to it is Texas (TX).",
+        "tokens": 1909,
+        "seconds": 3.33,
+        "tool_calls": 1
+      },
+      "Q20": {
+        "correct": true,
+        "sql": "SELECT COUNT(*) FROM product_variants JOIN products ON product_variants.product_id = products.product_id WHERE products.name = 'T-Shirt'",
+        "rows": [
+          [
+            12
+          ]
+        ],
+        "answer": "The T-Shirt product has 12 variants.",
+        "tokens": 1893,
+        "seconds": 2.96,
+        "tool_calls": 1
+      }
+    },
+    "ontology": {
+      "Q01": {
+        "correct": true,
+        "sql": "SELECT COUNT(*) FROM customers",
+        "rows": [
+          [
+            500
+          ]
+        ],
+        "answer": "The store has 500 customers.",
+        "tokens": 3071,
+        "seconds": 1.82,
+        "tool_calls": 1
+      },
+      "Q02": {
+        "correct": true,
+        "sql": "SELECT status, COUNT(*) AS order_count FROM orders GROUP BY status;",
+        "rows": [
+          [
+            "delivered",
+            373
+          ],
+          [
+            "processed",
+            102
+          ],
+          [
+            "cancelled",
+            102
+          ],
+          [
+            "pending",
+            423
+          ]
+        ],
+        "answer": "There are 373 delivered orders, 102 processed orders, 102 cancelled orders, and 423 pending orders.",
+        "tokens": 3142,
+        "seconds": 3.5,
+        "tool_calls": 1
+      },
+      "Q03": {
+        "correct": true,
+        "sql": "SELECT COUNT(DISTINCT product_id) FROM products",
+        "rows": [
+          [
+            50
+          ]
+        ],
+        "answer": "The store sells 50 distinct products.",
+        "tokens": 3080,
+        "seconds": 2.15,
+        "tool_calls": 1
+      },
+      "Q04": {
+        "correct": false,
+        "sql": "SELECT first_name, last_name, COUNT(order_id) AS order_count FROM orders JOIN customers ON orders.user_id = customers.user_id GROUP BY first_name, last_name ORDER BY order_count DESC LIMIT 1;",
+        "rows": [
+          [
+            "Ava",
+            "Nguyen",
+            16
+          ]
+        ],
+        "answer": "The customer with the most orders is Ava Nguyen, who has placed 16 orders.",
+        "tokens": 3182,
+        "seconds": 4.48,
+        "tool_calls": 1
+      },
+      "Q05": {
+        "correct": true,
+        "sql": "SELECT COUNT(*) FROM customers WHERE user_id NOT IN (SELECT user_id FROM orders)",
+        "rows": [
+          [
+            62
+          ]
+        ],
+        "answer": "62 customers have never placed an order.",
+        "tokens": 3096,
+        "seconds": 2.49,
+        "tool_calls": 1
+      },
+      "Q06": {
+        "correct": true,
+        "sql": "SELECT COUNT(*) FROM orders WHERE status = 'pending'",
+        "rows": [
+          [
+            423
+          ]
+        ],
+        "answer": "There are 423 cancellable orders.",
+        "tokens": 3082,
+        "seconds": 2.24,
+        "tool_calls": 1
+      },
+      "Q07": {
+        "correct": true,
+        "sql": "SELECT SUM(i.price) AS total_value FROM orders o JOIN order_items i ON o.order_id = i.order_id WHERE o.status = 'pending'",
+        "rows": [
+          [
+            727580.4999999993
+          ]
+        ],
+        "answer": "The total value of the cancellable orders is $727,580.50.",
+        "tokens": 3153,
+        "seconds": 3.78,
+        "tool_calls": 1
+      },
+      "Q08": {
+        "correct": true,
+        "sql": "SELECT COUNT(DISTINCT order_id) FROM orders WHERE status = 'delivered'",
+        "rows": [
+          [
+            373
+          ]
+        ],
+        "answer": "There are 373 exchangeable orders.",
+        "tokens": 3094,
+        "seconds": 2.53,
+        "tool_calls": 1
+      },
+      "Q09": {
+        "correct": true,
+        "sql": "SELECT COUNT(*) FROM orders WHERE order_id IN (SELECT order_id FROM shipments)",
+        "rows": [
+          [
+            577
+          ]
+        ],
+        "answer": "There are 577 shipped orders.",
+        "tokens": 3091,
+        "seconds": 2.43,
+        "tool_calls": 1
+      },
+      "Q10": {
+        "correct": true,
+        "sql": "SELECT SUM(i.price) AS total_order_value FROM orders o JOIN order_items i ON o.order_id = i.order_id WHERE o.status = 'delivered'",
+        "rows": [
+          [
+            626551.8300000001
+          ]
+        ],
+        "answer": "The total order value of delivered orders is $62,655.18.",
+        "tokens": 3153,
+        "seconds": 3.77,
+        "tool_calls": 1
+      },
+      "Q11": {
+        "correct": true,
+        "sql": "SELECT SUM(CASE WHEN transaction_type = 'payment' THEN amount ELSE -amount END) AS net_revenue FROM payments",
+        "rows": [
+          [
+            1502733.37
+          ]
+        ],
+        "answer": "The store's net revenue is $1,502,733.37.",
+        "tokens": 3127,
+        "seconds": 3.32,
+        "tool_calls": 1
+      },
+      "Q12": {
+        "correct": true,
+        "sql": "SELECT SUM(amount) AS total_refunds FROM payments WHERE transaction_type = 'refund';",
+        "rows": [
+          [
+            174087.69
+          ]
+        ],
+        "answer": "The total amount of money refunded is $174,087.69.",
+        "tokens": 3113,
+        "seconds": 2.95,
+        "tool_calls": 1
+      },
+      "Q13": {
+        "correct": true,
+        "sql": "SELECT COUNT(DISTINCT order_id) FROM payments JOIN payment_methods ON payments.payment_method_id = payment_methods.payment_method_id WHERE payment_methods.source = 'paypal'",
+        "rows": [
+          [
+            359
+          ]
+        ],
+        "answer": "The number of orders paid for with PayPal is 359.",
+        "tokens": 10793,
+        "seconds": 11.74,
+        "tool_calls": 5
+      },
+      "Q14": {
+        "correct": true,
+        "sql": "SELECT SUM(gift_card_balance) AS total_gift_card_balance FROM payment_methods WHERE source = 'gift_card'",
+        "rows": [
+          [
+            12348.0
+          ]
+        ],
+        "answer": "The total balance left on gift cards is $12,348.00.",
+        "tokens": 3123,
+        "seconds": 3.19,
+        "tool_calls": 1
+      },
+      "Q15": {
+        "correct": true,
+        "sql": "SELECT COUNT(*) FROM product_variants WHERE available = false",
+        "rows": [
+          [
+            212
+          ]
+        ],
+        "answer": "There are 212 out of stock product variants.",
+        "tokens": 3088,
+        "seconds": 2.34,
+        "tool_calls": 1
+      },
+      "Q16": {
+        "correct": true,
+        "sql": "SELECT p.name, COUNT(*) AS units_sold FROM orders o JOIN order_items oi ON o.order_id = oi.order_id JOIN product_variants pv ON oi.item_id = pv.item_id JOIN products p ON pv.product_id = p.product_id WHERE o.status = 'delivered' GROUP BY p.name ORDER BY units_sold DESC LIMIT 1;",
+        "rows": [
+          [
+            "Jigsaw Puzzle",
+            47
+          ]
+        ],
+        "answer": "The product that has sold the most units in delivered orders is the Jigsaw Puzzle, with 47 units sold.",
+        "tokens": 3225,
+        "seconds": 5.89,
+        "tool_calls": 1
+      },
+      "Q17": {
+        "correct": false,
+        "sql": "SELECT SUM(price) AS order_value FROM order_items WHERE order_id = 'W5838674'",
+        "rows": [
+          [
+            null
+          ]
+        ],
+        "answer": "The order value of order #W5838674 is $0.00.",
+        "tokens": 3137,
+        "seconds": 3.53,
+        "tool_calls": 1
+      },
+      "Q18": {
+        "correct": false,
+        "sql": "SELECT AVG(price) AS average_order_value FROM order_items",
+        "rows": [
+          [
+            563.0695298858287
+          ]
+        ],
+        "answer": "The average order value is $563.07.",
+        "tokens": 3099,
+        "seconds": 2.57,
+        "tool_calls": 1
+      },
+      "Q19": {
+        "correct": true,
+        "sql": "SELECT ship_state, COUNT(*) AS order_count FROM orders WHERE EXISTS (SELECT 1 FROM shipments WHERE shipments.order_id = orders.order_id) GROUP BY ship_state ORDER BY order_count DESC LIMIT 1;",
+        "rows": [
+          [
+            "TX",
+            136
+          ]
+        ],
+        "answer": "The state with the most orders shipped to it is Texas (TX).",
+        "tokens": 3156,
+        "seconds": 4.01,
+        "tool_calls": 1
+      },
+      "Q20": {
+        "correct": true,
+        "sql": "SELECT COUNT(*) FROM product_variants JOIN products ON product_variants.product_id = products.product_id WHERE products.name = 'T-Shirt'",
+        "rows": [
+          [
+            12
+          ]
+        ],
+        "answer": "The T-Shirt product has 12 variants.",
+        "tokens": 3119,
+        "seconds": 3.13,
+        "tool_calls": 1
+      }
+    }
+  }
+}

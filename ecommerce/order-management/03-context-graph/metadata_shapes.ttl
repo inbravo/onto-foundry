@@ -1,0 +1,18 @@
+@prefix ctx:  <http://ontology-foundry.io/ecommerce/context#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+
+# Rules for the context graph itself: every table and column must be described
+# and linked to the ontology. These are kept apart from the ontology because
+# they describe the graph, not the business.
+
+ctx:TableShape a sh:NodeShape ;
+    sh:targetClass ctx:Table ;
+    sh:property [ sh:path rdfs:comment ; sh:minCount 1 ; sh:message "Table has no description." ] ;
+    sh:property [ sh:path ctx:mappedTo ; sh:minCount 1 ; sh:maxCount 1 ; sh:message "Table must map to exactly one class." ] ;
+    sh:property [ sh:path ctx:hasColumn ; sh:minCount 1 ; sh:message "Table has no columns." ] .
+
+ctx:ColumnShape a sh:NodeShape ;
+    sh:targetClass ctx:Column ;
+    sh:property [ sh:path ctx:dataType ; sh:minCount 1 ; sh:message "Column has no data type." ] ;
+    sh:property [ sh:path ctx:mappedTo ; sh:minCount 1 ; sh:maxCount 1 ; sh:message "Column must map to exactly one property." ] .

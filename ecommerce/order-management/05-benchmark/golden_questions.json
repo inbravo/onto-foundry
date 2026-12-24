@@ -1,0 +1,240 @@
+{
+  "description": "Golden question set. 'expected' is the result of 'sql' on the sample data; run_benchmark.py re-checks it before scoring.",
+  "questions": [
+    {
+      "id": "Q01",
+      "question": "How many customers does the store have?",
+      "needs": "basic",
+      "sql": "SELECT COUNT(*) FROM customers",
+      "expected": [
+        [
+          500
+        ]
+      ]
+    },
+    {
+      "id": "Q02",
+      "question": "How many orders are there in each status?",
+      "needs": "basic",
+      "sql": "SELECT status, COUNT(*) FROM orders GROUP BY status ORDER BY status",
+      "expected": [
+        [
+          "cancelled",
+          102
+        ],
+        [
+          "delivered",
+          373
+        ],
+        [
+          "pending",
+          423
+        ],
+        [
+          "processed",
+          102
+        ]
+      ]
+    },
+    {
+      "id": "Q03",
+      "question": "How many products does the store sell?",
+      "needs": "basic",
+      "sql": "SELECT COUNT(*) FROM products",
+      "expected": [
+        [
+          50
+        ]
+      ]
+    },
+    {
+      "id": "Q04",
+      "question": "Which customer has placed the most orders, and how many? Give first and last name.",
+      "needs": "join",
+      "sql": "SELECT c.first_name, c.last_name, COUNT(*) AS n FROM orders o JOIN customers c ON c.user_id = o.user_id GROUP BY c.user_id, c.first_name, c.last_name ORDER BY n DESC LIMIT 1",
+      "expected": [
+        [
+          "Harper",
+          "Johansson",
+          9
+        ]
+      ]
+    },
+    {
+      "id": "Q05",
+      "question": "How many customers have never placed an order?",
+      "needs": "join",
+      "sql": "SELECT COUNT(*) FROM customers c WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.user_id = c.user_id)",
+      "expected": [
+        [
+          62
+        ]
+      ]
+    },
+    {
+      "id": "Q06",
+      "question": "How many orders are cancellable?",
+      "needs": "term: Cancellable order",
+      "sql": "SELECT COUNT(*) FROM orders WHERE status = 'pending'",
+      "expected": [
+        [
+          423
+        ]
+      ]
+    },
+    {
+      "id": "Q07",
+      "question": "What is the total value of the cancellable orders?",
+      "needs": "term: Cancellable order; measure: Order value",
+      "sql": "SELECT ROUND(SUM(i.price), 2) FROM orders o JOIN order_items i ON i.order_id = o.order_id WHERE o.status = 'pending'",
+      "expected": [
+        [
+          727580.5
+        ]
+      ]
+    },
+    {
+      "id": "Q08",
+      "question": "How many orders are exchangeable?",
+      "needs": "term: Exchangeable order",
+      "sql": "SELECT COUNT(*) FROM orders WHERE status = 'delivered'",
+      "expected": [
+        [
+          373
+        ]
+      ]
+    },
+    {
+      "id": "Q09",
+      "question": "How many shipped orders are there?",
+      "needs": "term: Shipped order",
+      "sql": "SELECT COUNT(DISTINCT order_id) FROM shipments",
+      "expected": [
+        [
+          577
+        ]
+      ]
+    },
+    {
+      "id": "Q10",
+      "question": "What is the total order value of delivered orders?",
+      "needs": "measure: Order value",
+      "sql": "SELECT ROUND(SUM(i.price), 2) FROM orders o JOIN order_items i ON i.order_id = o.order_id WHERE o.status = 'delivered'",
+      "expected": [
+        [
+          626551.83
+        ]
+      ]
+    },
+    {
+      "id": "Q11",
+      "question": "What is the store's net revenue?",
+      "needs": "measure: Net revenue",
+      "sql": "SELECT ROUND(SUM(CASE WHEN transaction_type = 'refund' THEN -amount ELSE amount END), 2) FROM payments",
+      "expected": [
+        [
+          1502733.37
+        ]
+      ]
+    },
+    {
+      "id": "Q12",
+      "question": "How much money has been refunded in total?",
+      "needs": "values",
+      "sql": "SELECT ROUND(SUM(amount), 2) FROM payments WHERE transaction_type = 'refund'",
+      "expected": [
+        [
+          174087.69
+        ]
+      ]
+    },
+    {
+      "id": "Q13",
+      "question": "How many orders were paid for with PayPal?",
+      "needs": "join; values",
+      "sql": "SELECT COUNT(DISTINCT p.order_id) FROM payments p JOIN payment_methods m ON m.payment_method_id = p.payment_method_id WHERE m.source = 'paypal' AND p.transaction_type = 'payment'",
+      "expected": [
+        [
+          359
+        ]
+      ]
+    },
+    {
+      "id": "Q14",
+      "question": "What is the total balance left on gift cards?",
+      "needs": "column meaning",
+      "sql": "SELECT ROUND(SUM(gift_card_balance), 2) FROM payment_methods WHERE source = 'gift_card'",
+      "expected": [
+        [
+          12348.0
+        ]
+      ]
+    },
+    {
+      "id": "Q15",
+      "question": "How many product variants are out of stock?",
+      "needs": "term: Unavailable variant",
+      "sql": "SELECT COUNT(*) FROM product_variants WHERE available = false",
+      "expected": [
+        [
+          212
+        ]
+      ]
+    },
+    {
+      "id": "Q16",
+      "question": "Which product has sold the most units in delivered orders?",
+      "needs": "measure: Units sold; join",
+      "sql": "SELECT p.name FROM orders o JOIN order_items i ON i.order_id = o.order_id JOIN products p ON p.product_id = i.product_id WHERE o.status = 'delivered' GROUP BY p.name ORDER BY COUNT(*) DESC LIMIT 1",
+      "expected": [
+        [
+          "Jigsaw Puzzle"
+        ]
+      ]
+    },
+    {
+      "id": "Q17",
+      "question": "What is the order value of order #W5838674?",
+      "needs": "measure: Order value",
+      "sql": "SELECT ROUND(SUM(price), 2) FROM order_items WHERE order_id = '#W5838674'",
+      "expected": [
+        [
+          6070.19
+        ]
+      ]
+    },
+    {
+      "id": "Q18",
+      "question": "What is the average order value?",
+      "needs": "measure: Order value",
+      "sql": "SELECT ROUND(AVG(order_value), 2) FROM (SELECT SUM(price) AS order_value FROM order_items GROUP BY order_id)",
+      "expected": [
+        [
+          1676.82
+        ]
+      ]
+    },
+    {
+      "id": "Q19",
+      "question": "Which state has the most orders shipped to it?",
+      "needs": "column meaning: shipping state",
+      "sql": "SELECT ship_state FROM orders WHERE order_id IN (SELECT order_id FROM shipments) GROUP BY ship_state ORDER BY COUNT(*) DESC LIMIT 1",
+      "expected": [
+        [
+          "TX"
+        ]
+      ]
+    },
+    {
+      "id": "Q20",
+      "question": "How many variants does the T-Shirt product have?",
+      "needs": "join",
+      "sql": "SELECT COUNT(*) FROM product_variants v JOIN products p ON p.product_id = v.product_id WHERE p.name = 'T-Shirt'",
+      "expected": [
+        [
+          12
+        ]
+      ]
+    }
+  ]
+}

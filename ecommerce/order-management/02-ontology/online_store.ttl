@@ -1,0 +1,230 @@
+@prefix ec:   <http://ontology-foundry.io/ecommerce#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# Online store ontology: OWL 2 (classes and properties), SKOS (business
+# vocabulary) and SHACL (rules). One file with no owl:imports, so the same file
+# can also be imported into AWS Context.
+#
+# The definitions of the business terms are this example's own. Change them to
+# match your business before relying on the answers.
+
+<http://ontology-foundry.io/ecommerce> a owl:Ontology ;
+    rdfs:label "Online Store Ontology" ;
+    rdfs:comment "Business meaning for an online store: orders, products, payments and shipments." .
+
+# ── Classes: one per table ────────────────────────────────────────────────────
+
+ec:Customer a owl:Class ;
+    rdfs:label "Customer" ;
+    skos:altLabel "Store account", "User" ;
+    skos:definition "A store account with contact details and a home address." .
+
+ec:Order a owl:Class ;
+    rdfs:label "Order" ;
+    skos:definition "A customer order with one status and one shipping address." .
+
+ec:OrderItem a owl:Class ;
+    rdfs:label "Order item" ;
+    skos:altLabel "Order line" ;
+    skos:definition "One unit of one product variant in an order, with the price paid. There is no quantity column: two units are two lines." .
+
+ec:Product a owl:Class ;
+    rdfs:label "Product" ;
+    skos:altLabel "Product type" ;
+    skos:definition "A type of product the store sells, such as a T-Shirt or a Laptop." .
+
+ec:ProductVariant a owl:Class ;
+    rdfs:label "Product variant" ;
+    skos:altLabel "Variant", "Item" ;
+    skos:definition "A purchasable version of a product, defined by its option values." .
+
+ec:VariantOption a owl:Class ;
+    rdfs:label "Variant option" ;
+    skos:altLabel "Product option" ;
+    skos:definition "One option of a variant, such as color or size. Each option is a separate row." .
+
+ec:PaymentMethod a owl:Class ;
+    rdfs:label "Payment method" ;
+    skos:definition "A credit card, PayPal account or gift card saved on a store account." .
+
+ec:Payment a owl:Class ;
+    rdfs:label "Payment" ;
+    skos:altLabel "Transaction" ;
+    skos:definition "Money moved for an order: either a payment from the customer or a refund to them." .
+
+ec:Shipment a owl:Class ;
+    rdfs:label "Shipment" ;
+    skos:definition "A tracking number issued for an order." .
+
+# ── Business terms defined by a rule ──────────────────────────────────────────
+
+ec:CancellableOrder a owl:Class ;
+    rdfs:subClassOf ec:Order ;
+    rdfs:label "Cancellable order" ;
+    skos:definition "An order that can still be cancelled. Only pending orders can be cancelled." .
+
+ec:CancellableOrderShape a sh:NodeShape ;
+    sh:targetClass ec:CancellableOrder ;
+    sh:property [ sh:path ec:orderStatus ; sh:hasValue "pending" ] .
+
+ec:ExchangeableOrder a owl:Class ;
+    rdfs:subClassOf ec:Order ;
+    rdfs:label "Exchangeable order" ;
+    skos:altLabel "Returnable order" ;
+    skos:definition "An order whose items can be returned or exchanged. Only delivered orders qualify." .
+
+ec:ExchangeableOrderShape a sh:NodeShape ;
+    sh:targetClass ec:ExchangeableOrder ;
+    sh:property [ sh:path ec:orderStatus ; sh:hasValue "delivered" ] .
+
+ec:ShippedOrder a owl:Class ;
+    rdfs:subClassOf ec:Order ;
+    rdfs:label "Shipped order" ;
+    skos:definition "An order that has at least one tracking number, whatever its current status." .
+
+ec:ShippedOrderShape a sh:NodeShape ;
+    sh:targetClass ec:ShippedOrder ;
+    sh:property [ sh:path [ sh:inversePath ec:shipmentOfOrder ] ; sh:minCount 1 ] .
+
+ec:UnavailableVariant a owl:Class ;
+    rdfs:subClassOf ec:ProductVariant ;
+    rdfs:label "Unavailable variant" ;
+    skos:altLabel "Out of stock variant" ;
+    skos:definition "A product variant that cannot currently be bought." .
+
+ec:UnavailableVariantShape a sh:NodeShape ;
+    sh:targetClass ec:UnavailableVariant ;
+    sh:property [ sh:path ec:isAvailable ; sh:hasValue false ] .
+
+# ── Allowed values ────────────────────────────────────────────────────────────
+
+ec:OrderShape a sh:NodeShape ;
+    sh:targetClass ec:Order ;
+    sh:property [ sh:path ec:orderStatus ; sh:in ( "pending" "processed" "delivered" "cancelled" ) ] .
+
+ec:PaymentShape a sh:NodeShape ;
+    sh:targetClass ec:Payment ;
+    sh:property [ sh:path ec:transactionType ; sh:in ( "payment" "refund" ) ] .
+
+ec:PaymentMethodShape a sh:NodeShape ;
+    sh:targetClass ec:PaymentMethod ;
+    sh:property [ sh:path ec:paymentSource ; sh:in ( "credit_card" "paypal" "gift_card" ) ] .
+
+# ── Business measures ─────────────────────────────────────────────────────────
+
+ec:OrderValue a skos:Concept ;
+    skos:prefLabel "Order value" ;
+    skos:definition "The sum of the price paid on the lines of an order or a set of orders. It is not the current list price." ;
+    ec:computedFrom ec:pricePaid .
+
+ec:NetRevenue a skos:Concept ;
+    skos:prefLabel "Net revenue" ;
+    skos:altLabel "Revenue" ;
+    skos:definition "Money kept: the amounts of payment transactions minus the amounts of refund transactions. Amounts are stored as positive numbers for both." ;
+    ec:computedFrom ec:paymentAmount, ec:transactionType .
+
+ec:UnitsSold a skos:Concept ;
+    skos:prefLabel "Units sold" ;
+    skos:definition "The number of order item lines. Count only lines of the orders the question asks about." ;
+    ec:computedFrom ec:lineNumber .
+
+ec:computedFrom a owl:AnnotationProperty ;
+    rdfs:label "computed from" .
+
+# ── Relationships ─────────────────────────────────────────────────────────────
+
+ec:placedBy a owl:ObjectProperty ;
+    rdfs:label "placed by" ; rdfs:domain ec:Order ; rdfs:range ec:Customer .
+
+ec:inOrder a owl:ObjectProperty ;
+    rdfs:label "in order" ; rdfs:domain ec:OrderItem ; rdfs:range ec:Order .
+
+ec:forVariant a owl:ObjectProperty ;
+    rdfs:label "for variant" ; rdfs:domain ec:OrderItem ; rdfs:range ec:ProductVariant .
+
+ec:forProduct a owl:ObjectProperty ;
+    rdfs:label "for product" ; rdfs:domain ec:OrderItem ; rdfs:range ec:Product .
+
+ec:variantOf a owl:ObjectProperty ;
+    rdfs:label "variant of" ; rdfs:domain ec:ProductVariant ; rdfs:range ec:Product .
+
+ec:optionOfVariant a owl:ObjectProperty ;
+    rdfs:label "option of variant" ; rdfs:domain ec:VariantOption ; rdfs:range ec:ProductVariant .
+
+ec:savedBy a owl:ObjectProperty ;
+    rdfs:label "saved by" ; rdfs:domain ec:PaymentMethod ; rdfs:range ec:Customer .
+
+ec:paymentForOrder a owl:ObjectProperty ;
+    rdfs:label "payment for order" ; rdfs:domain ec:Payment ; rdfs:range ec:Order .
+
+ec:paidWith a owl:ObjectProperty ;
+    rdfs:label "paid with" ; rdfs:domain ec:Payment ; rdfs:range ec:PaymentMethod .
+
+ec:shipmentOfOrder a owl:ObjectProperty ;
+    rdfs:label "shipment of order" ; rdfs:domain ec:Shipment ; rdfs:range ec:Order .
+
+# ── Attributes: Customer ──────────────────────────────────────────────────────
+
+ec:customerId  a owl:DatatypeProperty ; rdfs:label "customer id" ;  rdfs:domain ec:Customer ; rdfs:range xsd:string .
+ec:firstName   a owl:DatatypeProperty ; rdfs:label "first name" ;   rdfs:domain ec:Customer ; rdfs:range xsd:string .
+ec:lastName    a owl:DatatypeProperty ; rdfs:label "last name" ;    rdfs:domain ec:Customer ; rdfs:range xsd:string .
+ec:email       a owl:DatatypeProperty ; rdfs:label "email" ;        rdfs:domain ec:Customer ; rdfs:range xsd:string .
+ec:homeStreet1 a owl:DatatypeProperty ; rdfs:label "home street" ;  rdfs:domain ec:Customer ; rdfs:range xsd:string .
+ec:homeStreet2 a owl:DatatypeProperty ; rdfs:label "home street, second line" ; rdfs:domain ec:Customer ; rdfs:range xsd:string .
+ec:homeCity    a owl:DatatypeProperty ; rdfs:label "home city" ;    rdfs:domain ec:Customer ; rdfs:range xsd:string .
+ec:homeState   a owl:DatatypeProperty ; rdfs:label "home state" ;   rdfs:domain ec:Customer ; rdfs:range xsd:string ;
+    skos:definition "State where the customer lives, not where an order is shipped." .
+ec:homeZip     a owl:DatatypeProperty ; rdfs:label "home zip" ;     rdfs:domain ec:Customer ; rdfs:range xsd:string .
+ec:homeCountry a owl:DatatypeProperty ; rdfs:label "home country" ; rdfs:domain ec:Customer ; rdfs:range xsd:string .
+
+# ── Attributes: Order ─────────────────────────────────────────────────────────
+
+ec:orderId     a owl:DatatypeProperty ; rdfs:label "order id" ;     rdfs:domain ec:Order ; rdfs:range xsd:string .
+ec:orderStatus a owl:DatatypeProperty ; rdfs:label "order status" ; rdfs:domain ec:Order ; rdfs:range xsd:string ;
+    skos:definition "Where the order is now: pending, processed, delivered or cancelled." .
+ec:shipStreet1 a owl:DatatypeProperty ; rdfs:label "shipping street" ; rdfs:domain ec:Order ; rdfs:range xsd:string .
+ec:shipStreet2 a owl:DatatypeProperty ; rdfs:label "shipping street, second line" ; rdfs:domain ec:Order ; rdfs:range xsd:string .
+ec:shipCity    a owl:DatatypeProperty ; rdfs:label "shipping city" ;   rdfs:domain ec:Order ; rdfs:range xsd:string .
+ec:shipState   a owl:DatatypeProperty ; rdfs:label "shipping state" ;  rdfs:domain ec:Order ; rdfs:range xsd:string ;
+    skos:definition "State the order is sent to." .
+ec:shipZip     a owl:DatatypeProperty ; rdfs:label "shipping zip" ;    rdfs:domain ec:Order ; rdfs:range xsd:string .
+ec:shipCountry a owl:DatatypeProperty ; rdfs:label "shipping country" ; rdfs:domain ec:Order ; rdfs:range xsd:string .
+
+# ── Attributes: items, products and variants ──────────────────────────────────
+
+ec:lineNumber a owl:DatatypeProperty ; rdfs:label "line number" ; rdfs:domain ec:OrderItem ; rdfs:range xsd:integer .
+ec:pricePaid  a owl:DatatypeProperty ; rdfs:label "price paid" ;  rdfs:domain ec:OrderItem ; rdfs:range xsd:decimal ;
+    skos:definition "What the customer paid for this line. Use it for order value." .
+
+ec:productId   a owl:DatatypeProperty ; rdfs:label "product id" ;   rdfs:domain ec:Product ; rdfs:range xsd:string .
+ec:productName a owl:DatatypeProperty ; rdfs:label "product name" ; rdfs:domain ec:Product ; rdfs:range xsd:string .
+
+ec:variantId    a owl:DatatypeProperty ; rdfs:label "variant id" ;    rdfs:domain ec:ProductVariant ; rdfs:range xsd:string .
+ec:currentPrice a owl:DatatypeProperty ; rdfs:label "current price" ; rdfs:domain ec:ProductVariant ; rdfs:range xsd:decimal ;
+    skos:definition "The list price of the variant today. It can differ from the price paid on an order." .
+ec:isAvailable  a owl:DatatypeProperty ; rdfs:label "is available" ;  rdfs:domain ec:ProductVariant ; rdfs:range xsd:boolean .
+
+ec:optionName  a owl:DatatypeProperty ; rdfs:label "option name" ;  rdfs:domain ec:VariantOption ; rdfs:range xsd:string .
+ec:optionValue a owl:DatatypeProperty ; rdfs:label "option value" ; rdfs:domain ec:VariantOption ; rdfs:range xsd:string .
+
+# ── Attributes: payments and shipments ────────────────────────────────────────
+
+ec:paymentMethodId a owl:DatatypeProperty ; rdfs:label "payment method id" ; rdfs:domain ec:PaymentMethod ; rdfs:range xsd:string .
+ec:paymentSource   a owl:DatatypeProperty ; rdfs:label "payment source" ;    rdfs:domain ec:PaymentMethod ; rdfs:range xsd:string ;
+    skos:definition "Kind of payment method: credit_card, paypal or gift_card." .
+ec:cardBrand       a owl:DatatypeProperty ; rdfs:label "card brand" ;        rdfs:domain ec:PaymentMethod ; rdfs:range xsd:string .
+ec:lastFourDigits  a owl:DatatypeProperty ; rdfs:label "last four digits" ;  rdfs:domain ec:PaymentMethod ; rdfs:range xsd:string .
+ec:giftCardBalance a owl:DatatypeProperty ; rdfs:label "gift card balance" ; rdfs:domain ec:PaymentMethod ; rdfs:range xsd:decimal ;
+    skos:definition "Money left on a gift card." .
+
+ec:paymentNumber   a owl:DatatypeProperty ; rdfs:label "payment number" ;    rdfs:domain ec:Payment ; rdfs:range xsd:integer .
+ec:transactionType a owl:DatatypeProperty ; rdfs:label "transaction type" ;  rdfs:domain ec:Payment ; rdfs:range xsd:string ;
+    skos:definition "payment (money from the customer) or refund (money back to them)." .
+ec:paymentAmount   a owl:DatatypeProperty ; rdfs:label "payment amount" ;    rdfs:domain ec:Payment ; rdfs:range xsd:decimal ;
+    skos:definition "Positive for both payments and refunds; the transaction type gives the direction." .
+
+ec:trackingNumber a owl:DatatypeProperty ; rdfs:label "tracking number" ; rdfs:domain ec:Shipment ; rdfs:range xsd:string .

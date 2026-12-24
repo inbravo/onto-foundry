@@ -21,6 +21,7 @@ Each domain folder is a container. Sub-examples sit one level deeper.
 |--------|---------|--------|
 | `insurance/` | `loss-ratio/` — Loss ratio, FNOL, reserving | ✅ Wave 1 |
 | `insurance/` | [`cat-exposure/`](insurance/cat-exposure/README.md) — Cat exposure, PML, XL reinsurance | ✅ Wave 1 |
+| `ecommerce/` | [`order-management/`](ecommerce/order-management/README.md) — Context graph guides SQL over Parquet, with a benchmark | ✅ Wave 1 |
 | `banking/` | — | 🔜 |
 | `healthcare/` | — | 🔜 |
 
