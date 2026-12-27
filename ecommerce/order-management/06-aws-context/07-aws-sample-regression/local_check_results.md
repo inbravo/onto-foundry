@@ -4,7 +4,7 @@ Model `qwen2.5` (Ollama, temperature 0) · 2026-12-24 · table questions only
 
 **Not an AWS Context result.**
 
-Before: 8 / 15 · With all instructions: 9 / 15
+Before: 8 / 15 · With all instructions: 10 / 15
 
 | Id | Question | Before | After |
 |---|---|---|---|
@@ -18,7 +18,7 @@ Before: 8 / 15 · With all instructions: 9 / 15
 | AWS-08 | How many customers have never placed an order? | ✅ | ✅ |
 | AWS-09 | How many saved payment methods of each kind do customers have? | ✅ | ✅ |
 | AWS-10 | How many customers have had an order shipped somewhere other than their home address, and how many orders was that? | ✅ | ❌ |
-| AWS-11 | Which state do the most customers live in? | ❌ | ❌ |
+| AWS-11 | Which state do the most customers live in? | ❌ | ✅ |
 | AWS-12 | Which product has the single most expensive variant, and what does it cost? | ✅ | ✅ |
 | AWS-13 | What is the combined balance of all customers' gift cards? | ❌ | ❌ |
 | AWS-14 | How many orders include at least one laptop? | ❌ | ❌ |

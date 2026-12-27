@@ -13,10 +13,10 @@
 - Count customers by user_id, never by name.
 - Order count means every order, including cancelled and pending ones.
 - A repeat customer is a person with two or more orders with status 'delivered'.
-- Orders from repeat customers are their delivered orders: count orders, not customers.
 - Group customers by user_id and show them by first_name and last_name.
 - The top product by revenue has the highest revenue, not the most units or the most orders.
 - A product includes all its variants: group by order_items.product_id and show products.name.
+- order_items.line_number is a line's position in its order, not a quantity. Count order lines with COUNT(*).
 - For revenue or sales by state, use the state the order was shipped to: orders.ship_state.
 - customers.state is where the customer lives. Use it only for questions about where customers live.
 - Apply a definition above only when the question uses that term. Otherwise include orders of every status.

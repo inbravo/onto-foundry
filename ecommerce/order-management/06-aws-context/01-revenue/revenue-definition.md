@@ -18,6 +18,10 @@ JOIN orders o ON oi.order_id = o.order_id
 WHERE o.status IN ('processed', 'delivered')
 ```
 
+## Per customer
+
+Group by user_id, then show first_name and last_name. Two customers can share a name.
+
 ## Not the same as
 
 - Net sales, charges minus refunds

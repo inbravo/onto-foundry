@@ -63,6 +63,7 @@ class Metric:
     rules: tuple[str, ...]    # the Markdown bullets
     cases: tuple[Case, ...]
     document: str = ""        # full Markdown, used instead of the bullets in this folder
+    trusted: str = ""         # trusted SQL and notes, added after the bullets in this folder only
 
 
 # ── SQL fragments ─────────────────────────────────────────────────────────────
@@ -81,6 +82,17 @@ def repeat_ids(where: str) -> str:
 
 
 # ── metrics ───────────────────────────────────────────────────────────────────
+
+REPEAT_TRUSTED = """
+## Trusted query: orders from repeat customers
+
+```sql
+SELECT COUNT(*) FROM orders WHERE status = 'delivered' AND user_id IN
+  (SELECT user_id FROM orders WHERE status = 'delivered' GROUP BY user_id HAVING COUNT(*) >= 2)
+```
+
+For any other question that names a customer, join customers and return first_name and last_name.
+"""
 
 REVENUE_RULE = ("Revenue is the total line price (sum of order_items.price) of orders that are "
                 "processed or delivered, in USD.")
@@ -104,6 +116,10 @@ FROM order_items oi
 JOIN orders o ON oi.order_id = o.order_id
 WHERE o.status IN ('processed', 'delivered')
 ```
+
+## Per customer
+
+Group by user_id, then show first_name and last_name. Two customers can share a name.
 
 ## Not the same as
 
@@ -183,7 +199,6 @@ METRICS: tuple[Metric, ...] = (
     Metric("04-repeat-customer", "Repeat customer", (
         "Order count means every order, including cancelled and pending ones.",
         "A repeat customer is a person with two or more orders with status 'delivered'.",
-        "Orders from repeat customers are their delivered orders: count orders, not customers.",
         "Group customers by user_id and show them by first_name and last_name.",
     ), (
         Case("RP-1", "How many repeat customers do we have?",
@@ -202,11 +217,12 @@ METRICS: tuple[Metric, ...] = (
              "SELECT c.first_name, c.last_name, COUNT(*) AS n FROM orders o JOIN customers c ON c.user_id = o.user_id "
              "GROUP BY c.user_id, c.first_name, c.last_name ORDER BY n DESC LIMIT 1",
              "{0} {1} has placed the most orders, with {2}.", guard=True),
-    )),
+    ), trusted=REPEAT_TRUSTED),
     Metric("05-top-product-by-revenue", "Top product by revenue", (
         REVENUE_RULE,
         "The top product by revenue has the highest revenue, not the most units or the most orders.",
         "A product includes all its variants: group by order_items.product_id and show products.name.",
+        "order_items.line_number is a line's position in its order, not a quantity. Count order lines with COUNT(*).",
     ), (
         Case("TP-1", "What is our top product by revenue, and how much revenue did it bring in?",
              f"SELECT p.name, {MONEY} AS v {PRODUCTS} WHERE {REVENUE} GROUP BY p.name ORDER BY v DESC LIMIT 1",
@@ -366,7 +382,7 @@ def build(con) -> None:
     for metric in METRICS:
         solved = [(case, solve(con, case)) for case in metric.cases]
         write_folder(metric.folder, metric.title, checked(metric.title, metric.document) if metric.document
-                     else instructions(metric.title, metric.rules), solved)
+                     else checked(metric.title, instructions(metric.title, metric.rules) + metric.trusted), solved)
         everything += solved
         log.info("%-26s %d cases", metric.folder, len(solved))
 

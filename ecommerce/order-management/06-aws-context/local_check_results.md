@@ -6,19 +6,19 @@ Scores the query result of the local agent. **Not an AWS Context result.**
 
 | Folder | Before | After | Guard after |
 |---|---|---|---|
-| 01-revenue | 1 / 4 | 3 / 4 | 1 / 1 |
+| 01-revenue | 1 / 4 | 4 / 4 | 1 / 1 |
 | 02-open-order-backlog | 2 / 4 | 4 / 4 | 1 / 1 |
 | 03-active-customer | 1 / 4 | 4 / 4 | 1 / 1 |
-| 04-repeat-customer | 1 / 4 | 3 / 4 | 1 / 1 |
-| 05-top-product-by-revenue | 1 / 4 | 3 / 4 | 0 / 1 |
+| 04-repeat-customer | 1 / 4 | 4 / 4 | 1 / 1 |
+| 05-top-product-by-revenue | 1 / 4 | 4 / 4 | 1 / 1 |
 | 06-revenue-by-state | 2 / 4 | 4 / 4 | 1 / 1 |
-| 00-all-metrics | 8 / 24 | 19 / 24 | 4 / 6 |
+| 00-all-metrics | 8 / 24 | 20 / 24 | 5 / 6 |
 
 | Folder | Id | Before | After |
 |---|---|---|---|
 | 01-revenue | REV-1 | ❌ | ✅ |
 | 01-revenue | REV-2 | ❌ | ✅ |
-| 01-revenue | REV-3 | ❌ | ❌ |
+| 01-revenue | REV-3 | ❌ | ✅ |
 | 01-revenue | REV-G | ✅ | ✅ |
 | 02-open-order-backlog | BL-1 | ❌ | ✅ |
 | 02-open-order-backlog | BL-2 | ✅ | ✅ |
@@ -29,13 +29,13 @@ Scores the query result of the local agent. **Not an AWS Context result.**
 | 03-active-customer | AC-3 | ❌ | ✅ |
 | 03-active-customer | AC-G | ✅ | ✅ |
 | 04-repeat-customer | RP-1 | ❌ | ✅ |
-| 04-repeat-customer | RP-2 | ❌ | ❌ |
+| 04-repeat-customer | RP-2 | ❌ | ✅ |
 | 04-repeat-customer | RP-3 | ❌ | ✅ |
 | 04-repeat-customer | RP-G | ✅ | ✅ |
 | 05-top-product-by-revenue | TP-1 | ❌ | ✅ |
 | 05-top-product-by-revenue | TP-2 | ❌ | ✅ |
 | 05-top-product-by-revenue | TP-3 | ✅ | ✅ |
-| 05-top-product-by-revenue | TP-G | ❌ | ❌ |
+| 05-top-product-by-revenue | TP-G | ❌ | ✅ |
 | 06-revenue-by-state | ST-1 | ❌ | ✅ |
 | 06-revenue-by-state | ST-2 | ✅ | ✅ |
 | 06-revenue-by-state | ST-3 | ❌ | ✅ |
@@ -59,7 +59,7 @@ Scores the query result of the local agent. **Not an AWS Context result.**
 | 00-all-metrics | TP-1 | ❌ | ✅ |
 | 00-all-metrics | TP-2 | ❌ | ❌ |
 | 00-all-metrics | TP-3 | ✅ | ✅ |
-| 00-all-metrics | TP-G | ❌ | ❌ |
+| 00-all-metrics | TP-G | ❌ | ✅ |
 | 00-all-metrics | ST-1 | ❌ | ✅ |
 | 00-all-metrics | ST-2 | ✅ | ✅ |
 | 00-all-metrics | ST-3 | ❌ | ✅ |

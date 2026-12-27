@@ -61,12 +61,14 @@ Retrieval instructions are one set per Agent Context, up to 2,048 characters. Th
 
 | Questions | Before | After |
 |---|---|---|
-| 24 metric questions | 8 | 19 |
-| 15 of AWS's 25 (those answered from tables) | 8 | 9 |
+| 24 metric questions | 8 | 20 |
+| 15 of AWS's 25 (those answered from tables) | 8 | 10 |
 
 - **Revenue** counts processed and delivered orders, as `revenue-definition.md` says.
 - **Scoping.** Every definition file except `revenue-definition.md` says to apply a definition only when the question uses its term. The revenue guard question passed without it.
-- **A definition can still leak.** The first repeat-customer wording made "Which customer has placed the most orders?" count delivered orders only. It now says what an order count includes and asks for names, and its guard holds on its own. In the combined file the query is right but returns the customer ID, so the check still marks it wrong.
+- **Each definition on its own** answers all four of its questions, 24 of 24.
+- **Combined, they interfere.** Three repeat-customer questions and one top-product question still fail in the combined file.
+- **Repeat customer carries a trusted query** for the number of their orders, because wording alone kept counting customers. That question shows the query is picked up, not that the model worked it out. The query is not in the combined file.
 - One AWS question (orders shipped somewhere other than the home address) was right before and wrong after.
 
 Details: [local_check_results.md](local_check_results.md) and [07 results](07-aws-sample-regression/local_check_results.md).
@@ -75,7 +77,7 @@ Details: [local_check_results.md](local_check_results.md) and [07 results](07-aw
 
 - AWS's 25 questions mostly state their definition ("revenue from delivered orders"), so expect them to hold steady, not rise. They are the regression set.
 - The definitions and the metric questions were written together. Before claiming an improvement, add a few questions written by someone else.
-- The repeat-customer wording was tuned until its guard passed, so test it with a question it has not seen.
+- The definitions were tuned until their own four questions passed, so test them with questions they have not seen.
 - The definitions are choices for this demo. A real business must confirm its own.
 
 ## Files
